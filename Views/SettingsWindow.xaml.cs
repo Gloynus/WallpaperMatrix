@@ -2840,11 +2840,9 @@ public partial class SettingsWindow : Window
             .ToList();
         RefreshPlaylistUi();
         AppSettings liveDraft = ReadSettingsFromControls();
-        // The catalog is shared, while active selections and presentation
-        // overrides belong to database channels. The diskette commits both
-        // parts atomically, including edits made on another monitor before
-        // returning to this playlist.
-        PlaylistWorkspace.CommitTo(_source, liveDraft);
+        // The diskette owns only the shared catalog. Database activation,
+        // selection and presentation remain pending until Apply.
+        PlaylistWorkspace.CopyCatalogTo(_source, liveDraft);
         _draftSettings = liveDraft.Copy();
         PlaylistsSaved?.Invoke(liveDraft);
         _playlistFileVersion = _playlistStore.FileVersion();
@@ -2936,7 +2934,7 @@ public partial class SettingsWindow : Window
 
         AppSettings reloaded = ReadSettingsFromControls();
         _playlistStore.LoadInto(reloaded);
-        PlaylistWorkspace.RefreshFrom(_source, reloaded);
+        PlaylistWorkspace.CopyCatalogTo(_source, reloaded);
         _draftSettings = reloaded.Copy();
 
         AppSettings display = SelectedMonitorSettings(_draftSettings);
@@ -4299,6 +4297,8 @@ public partial class SettingsWindow : Window
         UpdateDraftStatus();
         _colorPreviewTimer.Stop();
         _previewTimer.Stop();
+        if (!_hasPendingChanges)
+            return;
         _previewTimer.Start();
     }
 
@@ -4310,14 +4310,15 @@ public partial class SettingsWindow : Window
             ? "МАСШТАБ ЗАФИКСИРУЕТСЯ ПОСЛЕ ПАУЗЫ // ЕСТЬ НЕПРИМЕНЁННЫЕ ИЗМЕНЕНИЯ"
             : "ПАРАМЕТРЫ СОВПАДАЮТ // ПОТОК СИНХРОНИЗИРОВАН";
         _fontPreviewTimer.Stop();
-        _fontPreviewTimer.Start();
+        if (_hasPendingChanges)
+            _fontPreviewTimer.Start();
     }
 
     private void QueueColorPreview()
     {
         UpdateDraftStatus();
         _previewTimer.Stop();
-        if (!_colorPreviewTimer.IsEnabled)
+        if (_hasPendingChanges && !_colorPreviewTimer.IsEnabled)
             _colorPreviewTimer.Start();
     }
 

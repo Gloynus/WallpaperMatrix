@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text.Json.Nodes;
 using WallpaperMatrix.Models;
 
 namespace WallpaperMatrix.Services;
@@ -19,8 +20,13 @@ public sealed class SettingsStore
             if (!File.Exists(_settingsPath))
                 return OperatorDefaults.Create();
 
-            AppSettings settings = SettingsFileCodec.DeserializeSettings(
-                File.ReadAllText(_settingsPath));
+            string json = File.ReadAllText(_settingsPath);
+            JsonObject? document = JsonNode.Parse(json) as JsonObject;
+            AppSettings settings =
+                SettingsFileCodec.DeserializeSettings(document);
+            settings.HasPersistedPlaylistState =
+                document?.ContainsKey(
+                    nameof(AppSettings.ActiveImagePlaylistId)) == true;
             settings.Normalize();
             return settings;
         }

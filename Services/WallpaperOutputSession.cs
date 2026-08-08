@@ -141,7 +141,11 @@ internal sealed class WallpaperOutputSession : IDisposable
                     StringComparer.OrdinalIgnoreCase);
         }
         CreateWindows(animateStartupReveal: true);
-        SetImage(_image);
+        // Per-database zero images were installed while the scenes were
+        // created. The legacy single-image path is only a fallback for callers
+        // that do not provide a database map.
+        if (initialDatabaseImages is null)
+            SetImage(_image);
         Activate();
     }
 
@@ -156,7 +160,8 @@ internal sealed class WallpaperOutputSession : IDisposable
         _virtualOutputSettings = settings.Copy();
         _image = image;
         CreateWindows(animateStartupReveal: false);
-        SetImage(_image);
+        if (_databaseImages.Count == 0)
+            SetImage(_image);
         if (suspended)
             Suspend();
         else

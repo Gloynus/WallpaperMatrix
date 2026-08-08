@@ -147,15 +147,8 @@ public sealed class WallpaperManager : IDisposable
             _settings,
             _currentImage,
             initialDatabaseImages);
-        DateTime startupCycleStartedAt = DateTime.UtcNow;
-        _imageStartedAt = startupCycleStartedAt;
-        foreach (DatabaseImageChannel channel in
-                 _secondaryDatabaseChannels.Values)
-        {
-            channel.StartedAtUtc = startupCycleStartedAt;
-        }
-        RefreshSecondaryDatabaseChannels(forceReload: false);
         UpdateImageTargetSize();
+        UpdateImageTimerInterval();
     }
 
     public void ApplySettings(AppSettings settings)
@@ -915,10 +908,14 @@ public sealed class WallpaperManager : IDisposable
             }
 
             preparedImages[root] = prepared;
+            ImagePlaylist activePlaylist =
+                databaseSettings.ActiveImagePlaylist();
             DiagnosticLog.Write(
                 $"Нулевой образ базы подготовлен: root={root}; "
                 + $"file={Path.GetFileName(wallpaper) ?? "—"}; "
-                + $"ready={prepared is not null}; target={width}x{height}.");
+                + $"ready={prepared is not null}; target={width}x{height}; "
+                + $"database={databaseSettings.ImageMode}; "
+                + $"playlist={activePlaylist.Name} ({activePlaylist.Id}).");
             if (string.Equals(
                 root,
                 _primaryDatabaseRoot,

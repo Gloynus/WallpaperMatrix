@@ -529,13 +529,6 @@ public partial class App : System.Windows.Application
                 SetVirtualOutput;
         }
 
-        AppSettings diskPlaylists = _settings.Copy();
-        _playlistStore?.LoadInto(diskPlaylists);
-        if (!AppSettingsComparer.Equivalent(_settings, diskPlaylists))
-        {
-            _settings = diskPlaylists;
-            _wallpaperManager?.ApplySettings(_settings);
-        }
         _settingsWindow.LoadSettings(_settings);
         _settingsWindow.SetPauseState(_wallpaperManager?.IsManuallyPaused ?? false);
         _settingsWindow.SetVirtualOutputStates(
@@ -586,7 +579,7 @@ public partial class App : System.Windows.Application
     {
         _settings = updated.Copy();
         _settingsStore?.Save(_settings);
-        _playlistStore?.Save(_settings);
+        _playlistStore?.SaveCatalog(_settings);
         TryApplyAutostart(_settings.StartWithWindows, showError: true);
         _wallpaperManager?.ApplySettings(_settings);
         _tray?.Update(
@@ -608,16 +601,15 @@ public partial class App : System.Windows.Application
 
     private void SavePlaylists(AppSettings liveDraft)
     {
-        PlaylistWorkspace.CommitTo(_settings, liveDraft);
-        _settingsStore?.Save(_settings);
-        _playlistStore?.Save(_settings);
+        PlaylistWorkspace.CopyCatalogTo(_settings, liveDraft);
+        _playlistStore?.SaveCatalog(_settings);
         _wallpaperManager?.ApplySettings(liveDraft);
         UpdateTrayState();
     }
 
     private void ReloadPlaylists(AppSettings liveDraft)
     {
-        PlaylistWorkspace.RefreshFrom(_settings, liveDraft);
+        PlaylistWorkspace.CopyCatalogTo(_settings, liveDraft);
         _wallpaperManager?.ApplySettings(liveDraft);
         UpdateTrayState();
     }
@@ -708,7 +700,6 @@ public partial class App : System.Windows.Application
             monitors);
         _settings.Normalize();
         _settingsStore?.Save(_settings);
-        _playlistStore?.Save(_settings);
         _wallpaperManager?.ApplySettings(_settings);
         UpdateTrayState();
         DiagnosticLog.Write(

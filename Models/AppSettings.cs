@@ -4,6 +4,8 @@ namespace WallpaperMatrix.Models;
 
 public sealed class AppSettings
 {
+    internal bool HasPersistedPlaylistState { get; set; }
+
     public const double MinimumSpeed = 0.01;
     public const double MaximumManualSpeed = 10.0;
     public const double MinimumImageDurationSeconds = 0.1;
@@ -11,7 +13,7 @@ public sealed class AppSettings
     public const double MinimumAttackTransitionSeconds = 1.0;
     public const double MaximumAttackTransitionSeconds = 600.0;
 
-    public int SettingsVersion { get; set; } = 35;
+    public int SettingsVersion { get; set; } = 36;
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double Speed { get; set; }
     public double SpeedMin { get; set; } = 0.20;
@@ -116,6 +118,7 @@ public sealed class AppSettings
 
     public AppSettings Copy(bool includeMonitorProfiles = true) => new()
     {
+        HasPersistedPlaylistState = HasPersistedPlaylistState,
         SettingsVersion = SettingsVersion,
         Speed = Speed,
         SpeedMin = SpeedMin,
@@ -498,6 +501,8 @@ public sealed class AppSettings
             }
             SettingsVersion = 35;
         }
+        if (SettingsVersion < 36)
+            SettingsVersion = 36;
         SpeedMin = Math.Clamp(
             SpeedMin,
             MinimumSpeed,
