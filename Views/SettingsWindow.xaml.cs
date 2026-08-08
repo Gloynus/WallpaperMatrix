@@ -2844,7 +2844,7 @@ public partial class SettingsWindow : Window
         // overrides belong to database channels. The diskette commits both
         // parts atomically, including edits made on another monitor before
         // returning to this playlist.
-        CopyPlaylistState(_source, liveDraft);
+        PlaylistWorkspace.CommitTo(_source, liveDraft);
         _draftSettings = liveDraft.Copy();
         PlaylistsSaved?.Invoke(liveDraft);
         _playlistFileVersion = _playlistStore.FileVersion();
@@ -2936,7 +2936,7 @@ public partial class SettingsWindow : Window
 
         AppSettings reloaded = ReadSettingsFromControls();
         _playlistStore.LoadInto(reloaded);
-        CopyPlaylistState(_source, reloaded);
+        PlaylistWorkspace.RefreshFrom(_source, reloaded);
         _draftSettings = reloaded.Copy();
 
         AppSettings display = SelectedMonitorSettings(_draftSettings);
@@ -2951,34 +2951,6 @@ public partial class SettingsWindow : Window
         StatusText.Text =
             "ФАЙЛ ПЛЕЙЛИСТОВ ПЕРЕЧИТАН // БАЗА ДАННЫХ СИНХРОНИЗИРОВАНА";
         return true;
-    }
-
-    private static void CopyPlaylistState(
-        AppSettings target,
-        AppSettings source)
-    {
-        target.ImagePlaylists = source.ImagePlaylists
-            .Select(playlist => playlist.Copy())
-            .ToList();
-        target.ActiveImagePlaylistId = source.ActiveImagePlaylistId;
-        target.PlaylistPresentations = source.PlaylistPresentations
-            .Select(presentation => presentation.Copy())
-            .ToList();
-        foreach (MonitorProfile sourceProfile in source.MonitorProfiles)
-        {
-            MonitorProfile? targetProfile = MonitorTopology.Find(
-                target.MonitorProfiles,
-                sourceProfile.MonitorId);
-            if (targetProfile is null)
-                continue;
-            targetProfile.Settings.ActiveImagePlaylistId =
-                sourceProfile.Settings.ActiveImagePlaylistId;
-            targetProfile.Settings.PlaylistPresentations =
-                sourceProfile.Settings.PlaylistPresentations
-                    .Select(presentation => presentation.Copy())
-                    .ToList();
-        }
-        target.Normalize();
     }
 
     private void PlaylistNameTextBox_TextChanged(object sender, TextChangedEventArgs e)

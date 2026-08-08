@@ -608,8 +608,8 @@ public partial class App : System.Windows.Application
 
     private void SavePlaylists(AppSettings liveDraft)
     {
-        CopyPlaylistState(_settings, liveDraft);
-        _settings.Normalize();
+        PlaylistWorkspace.CommitTo(_settings, liveDraft);
+        _settingsStore?.Save(_settings);
         _playlistStore?.Save(_settings);
         _wallpaperManager?.ApplySettings(liveDraft);
         UpdateTrayState();
@@ -617,38 +617,9 @@ public partial class App : System.Windows.Application
 
     private void ReloadPlaylists(AppSettings liveDraft)
     {
-        CopyPlaylistState(_settings, liveDraft);
-        _settings.Normalize();
+        PlaylistWorkspace.RefreshFrom(_settings, liveDraft);
         _wallpaperManager?.ApplySettings(liveDraft);
         UpdateTrayState();
-    }
-
-    private static void CopyPlaylistState(
-        AppSettings target,
-        AppSettings source)
-    {
-        target.ImagePlaylists = source.ImagePlaylists
-            .Select(playlist => playlist.Copy())
-            .ToList();
-        target.ActiveImagePlaylistId = source.ActiveImagePlaylistId;
-        target.PlaylistPresentations = source.PlaylistPresentations
-            .Select(presentation => presentation.Copy())
-            .ToList();
-        foreach (MonitorProfile sourceProfile in source.MonitorProfiles)
-        {
-            MonitorProfile? targetProfile = MonitorTopology.Find(
-                target.MonitorProfiles,
-                sourceProfile.MonitorId);
-            if (targetProfile is null)
-                continue;
-            targetProfile.Settings.ActiveImagePlaylistId =
-                sourceProfile.Settings.ActiveImagePlaylistId;
-            targetProfile.Settings.PlaylistPresentations =
-                sourceProfile.Settings.PlaylistPresentations
-                    .Select(presentation => presentation.Copy())
-                    .ToList();
-        }
-        target.Normalize();
     }
 
     private void PreviewImage(

@@ -1,3 +1,4 @@
+using System.IO;
 using WallpaperMatrix.Models;
 using WallpaperMatrix.Services;
 using DrawingRectangle = System.Drawing.Rectangle;
@@ -9,6 +10,7 @@ internal static class MonitorTopologyValidation
     public static void Validate()
     {
         ValidateImagePlacement();
+        ValidateFirstRunPlaylistPersistence();
 
         MonitorDescriptor primary = new(
             "DISPLAY-A",
@@ -200,6 +202,118 @@ internal static class MonitorTopologyValidation
         ValidateIndependentPlaylistPresentation(primary, right);
         ValidateVirtualDeviceRouting(primary, right);
         ValidatePortablePresets(primary, right, upper);
+    }
+
+    private static void ValidateFirstRunPlaylistPersistence()
+    {
+        string testDirectory = Path.Combine(
+            Path.GetTempPath(),
+            $"WallpaperMatrix-playlist-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(testDirectory);
+        try
+        {
+            string firstImage = Path.Combine(testDirectory, "first.png");
+            string secondImage = Path.Combine(testDirectory, "second.png");
+            byte[] singlePixelPng = Convert.FromBase64String(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=");
+            File.WriteAllBytes(firstImage, singlePixelPng);
+            File.WriteAllBytes(secondImage, singlePixelPng);
+
+            MonitorDescriptor primary = new(
+                "PLAYLIST-DISPLAY",
+                @"\\.\DISPLAY1",
+                "PRIMARY",
+                1,
+                new DrawingRectangle(0, 0, 1920, 1080),
+                true);
+            MonitorDescriptor[] monitors = [primary];
+            string playlistPath = Path.Combine(
+                testDirectory,
+                "Playlists.json");
+            PlaylistStore store = new(playlistPath);
+
+            AppSettings applied = OperatorDefaults.Create();
+            MonitorTopology.EnsureProfiles(applied, monitors);
+            store.LoadInto(applied);
+
+            AppSettings draft = applied.Copy();
+            MonitorProfile draftPrimary = MonitorTopology.Find(
+                draft.MonitorProfiles,
+                primary.Id)!;
+            ImagePlaylist main = draft.ImagePlaylists.Single();
+            main.Entries =
+            [
+                new ImagePlaylistEntry
+                {
+                    Path = firstImage,
+                    Enabled = true
+                },
+                new ImagePlaylistEntry
+                {
+                    Path = secondImage,
+                    Enabled = true
+                }
+            ];
+            draft.ImageMode = true;
+            draft.ActiveImagePlaylistId = main.Id;
+            draftPrimary.Settings.ImageMode = true;
+            draftPrimary.Settings.ActiveImagePlaylistId = main.Id;
+
+            AppSettings refreshedOnly = applied.Copy();
+            PlaylistWorkspace.RefreshFrom(refreshedOnly, draft);
+            Require(
+                !refreshedOnly.ImageMode
+                && !MonitorTopology.Find(
+                        refreshedOnly.MonitorProfiles,
+                        primary.Id)!
+                    .Settings.ImageMode
+                && refreshedOnly.ImagePlaylists.Single().Entries.Count == 2,
+                "Перечитывание плейлистов не должно само включать Базу данных.");
+
+            PlaylistWorkspace.CommitTo(applied, draft);
+            store.Save(applied);
+            string settingsJson =
+                SettingsFileCodec.SerializeCurrentSettings(applied);
+
+            AppSettings restored =
+                SettingsFileCodec.DeserializeSettings(settingsJson);
+            restored.Normalize();
+            MonitorTopology.EnsureProfiles(restored, monitors);
+            store.LoadInto(restored);
+            MonitorSettingsSynchronizer.SynchronizePrimary(
+                restored,
+                monitors);
+
+            MonitorProfile restoredPrimary = MonitorTopology.Find(
+                restored.MonitorProfiles,
+                primary.Id)!;
+            ImagePlaylist restoredMain = restored.ImagePlaylists.Single(
+                playlist => string.Equals(
+                    playlist.Id,
+                    main.Id,
+                    StringComparison.OrdinalIgnoreCase));
+            Require(
+                restored.ImageMode
+                && restoredPrimary.Settings.ImageMode
+                && restoredMain.Entries.Count == 2,
+                "Основной плейлист первого запуска не сохранился как активная база данных.");
+
+            ImageSequenceService sequence = new();
+            ImageSourceFrame? first = sequence.Reload(restoredMain.Entries);
+            ImageSourceFrame? second = sequence.MoveNext();
+            Require(
+                first is not null
+                && second is not null
+                && !string.Equals(
+                    first.Path,
+                    second.Path,
+                    StringComparison.OrdinalIgnoreCase),
+                "Сохранённый основной плейлист не образует рабочий цикл изображений.");
+        }
+        finally
+        {
+            Directory.Delete(testDirectory, recursive: true);
+        }
     }
 
     private static void ValidateImagePlacement()

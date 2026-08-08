@@ -37,8 +37,14 @@ public sealed class PlaylistStore
     private readonly string _playlistsPath;
 
     public PlaylistStore()
+        : this(PortableStorage.PlaylistsPath)
     {
-        _playlistsPath = PortableStorage.PlaylistsPath;
+    }
+
+    internal PlaylistStore(string playlistsPath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(playlistsPath);
+        _playlistsPath = Path.GetFullPath(playlistsPath);
     }
 
     public string FileVersion()
