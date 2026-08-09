@@ -525,7 +525,10 @@ public partial class App : System.Windows.Application
         DiagnosticLog.Write("Открытие панели оператора запрошено.");
         if (_settingsWindow is null)
         {
-            _settingsWindow = new SettingsWindow();
+            _settingsWindow = new SettingsWindow(
+                _playlistStore
+                ?? throw new InvalidOperationException(
+                    "Каталог плейлистов не инициализирован."));
             MainWindow = _settingsWindow;
             _settingsWindow.SettingsApplied += ApplySettings;
             _settingsWindow.PlaylistsSaved += SavePlaylists;
@@ -610,7 +613,7 @@ public partial class App : System.Windows.Application
 
     private void SavePlaylists(AppSettings liveDraft)
     {
-        PlaylistWorkspace.CopyCatalogTo(_settings, liveDraft);
+        PlaylistCatalog.Replace(_settings, liveDraft.ImagePlaylists);
         _playlistStore?.SaveCatalog(_settings);
         _wallpaperManager?.ApplySettings(liveDraft);
         UpdateTrayState();
@@ -618,7 +621,7 @@ public partial class App : System.Windows.Application
 
     private void ReloadPlaylists(AppSettings liveDraft)
     {
-        PlaylistWorkspace.CopyCatalogTo(_settings, liveDraft);
+        PlaylistCatalog.Replace(_settings, liveDraft.ImagePlaylists);
         _wallpaperManager?.ApplySettings(liveDraft);
         UpdateTrayState();
     }

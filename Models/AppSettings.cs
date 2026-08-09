@@ -669,6 +669,11 @@ public sealed class AppSettings
         MonitorProfiles ??= [];
         if (includeMonitorProfiles)
         {
+            // Every monitor selects from the one application-wide catalog.
+            // Give profiles that catalog before normalizing them; otherwise a
+            // newly selected playlist is mistaken for a missing id and is
+            // silently replaced by the previous/default selection.
+            PlaylistCatalog.Synchronize(this);
             HashSet<string> monitorIds =
                 new(StringComparer.OrdinalIgnoreCase);
             MonitorProfiles = MonitorProfiles

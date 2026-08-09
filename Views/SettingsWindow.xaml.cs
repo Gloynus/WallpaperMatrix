@@ -133,7 +133,7 @@ public partial class SettingsWindow : Window
     private string _runtimeStatus = "СОСТОЯНИЕ ВЫВОДА НЕ ПОЛУЧЕНО";
     private string _diagnosticLogPath = DiagnosticLog.LogPath;
     private readonly PresetStore _presetStore = new();
-    private readonly PlaylistStore _playlistStore = new();
+    private readonly PlaylistStore _playlistStore;
     private string _playlistFileVersion = "";
     private List<OperatorPreset> _presets = [];
     private string _selectedPresetId = "";
@@ -149,8 +149,10 @@ public partial class SettingsWindow : Window
     public event Action? AttackRequested;
     public event Action<AppSettings, bool>? VirtualOutputRequested;
 
-    public SettingsWindow()
+    public SettingsWindow(PlaylistStore playlistStore)
     {
+        _playlistStore = playlistStore
+            ?? throw new ArgumentNullException(nameof(playlistStore));
         InitializeComponent();
         Title = $"{AppVersion.DisplayName} — Operator Console";
         VersionText.Text =
@@ -555,6 +557,7 @@ public partial class SettingsWindow : Window
     {
         AppSettings updated = _draftSettings.Copy();
         MonitorTopology.EnsureProfiles(updated, _monitors);
+        PlaylistCatalog.Replace(updated, _playlists);
         AppSettings display = SelectedMonitorSettings(updated);
         display.SpeedMin = _speedMinValue;
         display.SpeedMax = _speedMaxValue;
@@ -612,9 +615,6 @@ public partial class SettingsWindow : Window
         display.ImageToneCalmness = ImageToneCalmnessSlider.Value;
         display.ImageStructureMode = SelectedTag(ImageStructureModeCombo, "Tonal");
         display.ImageMode = ImageModeCheck.IsChecked == true;
-        updated.ImagePlaylists = _playlists
-            .Select(playlist => playlist.Copy())
-            .ToList();
         display.ActiveImagePlaylistId = _activePlaylistId;
         updated.StartWithWindows = AutostartCheck.IsChecked == true;
         updated.PauseDuringFullscreenApps = PauseDuringFullscreenAppsCheck.IsChecked == true;
@@ -2826,6 +2826,8 @@ public partial class SettingsWindow : Window
 
     private void SavePlaylistButton_Click(object sender, RoutedEventArgs e)
     {
+        PlaylistList.CommitEdit(DataGridEditingUnit.Cell, exitEditingMode: true);
+        PlaylistList.CommitEdit(DataGridEditingUnit.Row, exitEditingMode: true);
         ImagePlaylist playlist = CurrentPlaylist();
         playlist.Name = string.IsNullOrWhiteSpace(PlaylistNameTextBox.Text)
             ? "Плейлист без имени"
@@ -2842,7 +2844,7 @@ public partial class SettingsWindow : Window
         AppSettings liveDraft = ReadSettingsFromControls();
         // The diskette owns only the shared catalog. Database activation,
         // selection and presentation remain pending until Apply.
-        PlaylistWorkspace.CopyCatalogTo(_source, liveDraft);
+        PlaylistCatalog.Replace(_source, liveDraft.ImagePlaylists);
         _draftSettings = liveDraft.Copy();
         PlaylistsSaved?.Invoke(liveDraft);
         _playlistFileVersion = _playlistStore.FileVersion();
@@ -2881,6 +2883,7 @@ public partial class SettingsWindow : Window
         if (_loading)
             return;
 
+        _draftSettings = ReadSettingsFromControls();
         AppSettings display = SelectedMonitorSettings(_draftSettings);
         display.SetImagePlacement(
             _activePlaylistId,
@@ -2891,6 +2894,7 @@ public partial class SettingsWindow : Window
                 FillVertical =
                     PlaylistFillVerticalCheck.IsChecked == true
             });
+        _draftSettings.Normalize();
         QueuePreview();
     }
 
@@ -2934,7 +2938,7 @@ public partial class SettingsWindow : Window
 
         AppSettings reloaded = ReadSettingsFromControls();
         _playlistStore.LoadInto(reloaded);
-        PlaylistWorkspace.CopyCatalogTo(_source, reloaded);
+        PlaylistCatalog.Replace(_source, reloaded.ImagePlaylists);
         _draftSettings = reloaded.Copy();
 
         AppSettings display = SelectedMonitorSettings(_draftSettings);

@@ -246,7 +246,15 @@ internal static class MonitorTopologyValidation
 
             ImagePlaylist alternate = new()
             {
-                Name = "Изолированный"
+                Name = "Изолированный",
+                Entries =
+                [
+                    new ImagePlaylistEntry
+                    {
+                        Path = firstImage,
+                        Enabled = false
+                    }
+                ]
             };
             applied.ImagePlaylists.Add(alternate);
             applied.Normalize();
@@ -305,7 +313,7 @@ internal static class MonitorTopologyValidation
                     FillVertical = true
                 });
 
-            PlaylistWorkspace.CopyCatalogTo(applied, draft);
+            PlaylistCatalog.Replace(applied, draft.ImagePlaylists);
             Require(
                 !applied.ImageMode
                 && !appliedPrimary.Settings.ImageMode
@@ -354,6 +362,11 @@ internal static class MonitorTopologyValidation
                     playlist.Id,
                     main.Id,
                     StringComparison.OrdinalIgnoreCase));
+            ImagePlaylist restoredAlternate = restored.ImagePlaylists.First(
+                playlist => string.Equals(
+                    playlist.Id,
+                    alternate.Id,
+                    StringComparison.OrdinalIgnoreCase));
             Require(
                 !restored.ImageMode
                 && !restoredPrimary.Settings.ImageMode
@@ -367,8 +380,79 @@ internal static class MonitorTopologyValidation
                     {
                         FillVertical = true
                     })
-                && restoredMain.Entries.Count == 2,
+                && restoredMain.Entries.Count == 2
+                && restoredAlternate.Entries.Count == 1
+                && !restoredAlternate.Entries[0].Enabled,
                 "Настройки изолированных Баз не сохранились независимо от каталога.");
+
+            AppSettings selectionDraft = restored.Copy();
+            ImagePlaylist newlyCreated = new()
+            {
+                Name = "Новый общий"
+            };
+            List<ImagePlaylist> expandedCatalog = selectionDraft
+                .ImagePlaylists
+                .Select(playlist => playlist.Copy())
+                .Append(newlyCreated)
+                .ToList();
+            PlaylistCatalog.Replace(selectionDraft, expandedCatalog);
+            MonitorProfile selectionSecondary = MonitorTopology.Find(
+                selectionDraft.MonitorProfiles,
+                secondary.Id)!;
+            selectionSecondary.Settings.ActiveImagePlaylistId =
+                newlyCreated.Id;
+            AppSettings selectionBaseline = selectionDraft.Copy();
+            selectionSecondary.Settings.SetImagePlacement(
+                newlyCreated.Id,
+                new ImagePlacement
+                {
+                    FillHorizontal = false,
+                    FillVertical = true
+                });
+            selectionDraft.Normalize();
+            selectionSecondary = MonitorTopology.Find(
+                selectionDraft.MonitorProfiles,
+                secondary.Id)!;
+            Require(
+                string.Equals(
+                    selectionSecondary.Settings.ActiveImagePlaylistId,
+                    newlyCreated.Id,
+                    StringComparison.OrdinalIgnoreCase)
+                && selectionDraft.MonitorProfiles.All(profile =>
+                    profile.Settings.ImagePlaylists.Any(playlist =>
+                        string.Equals(
+                            playlist.Id,
+                            newlyCreated.Id,
+                            StringComparison.OrdinalIgnoreCase)))
+                && !AppSettingsComparer.Equivalent(
+                    selectionDraft,
+                    selectionBaseline),
+                "Новый общий плейлист или его размещение потерялись при смене экрана.");
+
+            AppSettings activeDatabase = restored.Copy();
+            activeDatabase.ImageMode = true;
+            AppSettings switchedPlaylist = activeDatabase.Copy();
+            switchedPlaylist.ActiveImagePlaylistId = alternate.Id;
+            Require(
+                DatabasePlaylistUpdatePolicy.Evaluate(
+                    activeDatabase,
+                    switchedPlaylist)
+                == DatabaseImageUpdateAction.None,
+                "Смена плейлиста преждевременно сбрасывает независимый таймер образа.");
+            AppSettings changedPlacement = activeDatabase.Copy();
+            changedPlacement.SetImagePlacement(
+                activeDatabase.ActiveImagePlaylistId,
+                new ImagePlacement
+                {
+                    FillHorizontal = false,
+                    FillVertical = true
+                });
+            Require(
+                DatabasePlaylistUpdatePolicy.Evaluate(
+                    activeDatabase,
+                    changedPlacement)
+                == DatabaseImageUpdateAction.Reprocess,
+                "Изменение размещения активного плейлиста не обновляет текущий образ.");
 
             ImageSequenceService sequence = new();
             ImageSourceFrame? first = sequence.Reload(restoredMain.Entries);

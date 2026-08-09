@@ -139,11 +139,9 @@ public sealed class PlaylistStore
                     profile => profile.MonitorId,
                     profile => profile.Settings.ActiveImagePlaylistId,
                     StringComparer.OrdinalIgnoreCase);
-            settings.ImagePlaylists = MergeCatalogs(
-                primaryRecords,
-                legacyRecords);
-            if (settings.ImagePlaylists.Count == 0)
-                settings.ImagePlaylists.Add(new ImagePlaylist());
+            PlaylistCatalog.Replace(
+                settings,
+                MergeCatalogs(primaryRecords, legacyRecords));
 
             settings.ActiveImagePlaylistId = ResolvePlaylistId(
                 settings.ImagePlaylists,
@@ -163,14 +161,6 @@ public sealed class PlaylistStore
             foreach (MonitorProfile profile in settings.MonitorProfiles)
             {
                 string monitorId = profile.MonitorId;
-                // A selection can only be normalized against the real shared
-                // catalog. On the first load each nested settings object still
-                // contains its constructor placeholder; assigning the selected
-                // id before the catalog would make Normalize replace it with
-                // the primary selection.
-                profile.Settings.ImagePlaylists = settings.ImagePlaylists
-                    .Select(playlist => playlist.Copy())
-                    .ToList();
                 MonitorPlaylistSelectionDocument? legacySelection = selections
                     .FirstOrDefault(selection => string.Equals(
                         selection.MonitorId,

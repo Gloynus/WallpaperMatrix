@@ -153,15 +153,7 @@ public sealed class WallpaperManager : IDisposable
 
     public void ApplySettings(AppSettings settings)
     {
-        bool reloadImages = settings.ImageMode != _settings.ImageMode
-            || !string.Equals(
-                settings.ImagePlaylistSignature(),
-                _settings.ImagePlaylistSignature(),
-                StringComparison.Ordinal);
-        bool reprocessImage = !AppSettingsComparer.ImagePreparationEquivalent(
-            settings,
-            _settings);
-
+        AppSettings previousSettings = _settings;
         _settings = settings.Copy();
         UpdateImageTimerInterval();
         _output.UpdateSettings(_settings);
@@ -171,13 +163,20 @@ public sealed class WallpaperManager : IDisposable
         if (!_settings.AttackSystemEnabled && IsAttackActive)
             StopAttack();
 
-        if (reloadImages)
-            ReloadImages();
-        else if ((reprocessImage || imageTargetChanged)
-                 && _settings.ImageMode)
+        DatabaseImageUpdateAction imageAction =
+            DatabasePlaylistUpdatePolicy.Evaluate(
+                previousSettings,
+                _settings,
+                imageTargetChanged);
+        if (imageAction is DatabaseImageUpdateAction.Load
+            or DatabaseImageUpdateAction.Clear)
         {
-            QueueImageLoad(
-                _currentImageSource is null ? ImageLoadKind.Reload : ImageLoadKind.Reprocess);
+            ReloadImages();
+        }
+        else if (imageAction == DatabaseImageUpdateAction.Reprocess
+                 && _currentImageSource is not null)
+        {
+            QueueImageLoad(ImageLoadKind.Reprocess);
         }
     }
 
@@ -764,28 +763,24 @@ public sealed class WallpaperManager : IDisposable
                 || channel.Sequence.TargetHeight != nextHeight;
             channel.Sequence.TargetWidth = nextWidth;
             channel.Sequence.TargetHeight = nextHeight;
-            bool reload = forceReload
-                || nextSettings.ImageMode != previousSettings.ImageMode
-                || !string.Equals(
-                    nextSettings.ImagePlaylistSignature(),
-                    previousSettings.ImagePlaylistSignature(),
-                    StringComparison.Ordinal);
-            bool reprocess =
-                !AppSettingsComparer.ImagePreparationEquivalent(
+            DatabaseImageUpdateAction imageAction =
+                DatabasePlaylistUpdatePolicy.Evaluate(
+                    previousSettings,
                     nextSettings,
-                    previousSettings)
-                || targetChanged;
+                    targetChanged,
+                    forceReload);
             channel.Settings = nextSettings;
-            if (!nextSettings.ImageMode)
+            if (imageAction == DatabaseImageUpdateAction.Clear)
             {
                 channel.Cancel();
                 channel.Source = null;
                 channel.Prepared = null;
                 continue;
             }
-            if (reload)
+            if (imageAction == DatabaseImageUpdateAction.Load)
                 QueueSecondaryImageLoad(channel, ImageLoadKind.Reload);
-            else if (reprocess && channel.Source is not null)
+            else if (imageAction == DatabaseImageUpdateAction.Reprocess
+                     && channel.Source is not null)
                 QueueSecondaryImageLoad(channel, ImageLoadKind.Reprocess);
         }
         PublishDatabaseImages();
@@ -986,6 +981,7 @@ public sealed class WallpaperManager : IDisposable
         CancellationTokenSource cancellation = channel.ReplaceCancellation();
         AppSettings settings = channel.Settings.Copy(
             includeMonitorProfiles: false);
+        string playlistSignature = settings.ImagePlaylistSignature();
         ImageSourceFrame? currentSource = channel.Source;
         Interlocked.Increment(ref _pendingImageLoads);
         _ = LoadSecondaryImageAsync(
@@ -993,6 +989,7 @@ public sealed class WallpaperManager : IDisposable
             kind,
             currentSource,
             settings,
+            playlistSignature,
             requestedPath,
             generation,
             cancellation);
@@ -1003,6 +1000,7 @@ public sealed class WallpaperManager : IDisposable
         ImageLoadKind kind,
         ImageSourceFrame? currentSource,
         AppSettings settings,
+        string playlistSignature,
         string? requestedPath,
         int generation,
         CancellationTokenSource cancellation)
@@ -1046,7 +1044,12 @@ public sealed class WallpaperManager : IDisposable
 
         if (_disposed
             || generation != channel.Generation
-            || !channel.Settings.ImageMode)
+            || !channel.Settings.ImageMode
+            || (kind is ImageLoadKind.Reload or ImageLoadKind.Next
+                && !string.Equals(
+                    playlistSignature,
+                    channel.Settings.ImagePlaylistSignature(),
+                    StringComparison.Ordinal)))
         {
             return;
         }
