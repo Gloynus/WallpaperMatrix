@@ -885,23 +885,16 @@
 
             <Border Grid.Row="0" Background="#061C0F" BorderBrush="#164B2C" BorderThickness="0,0,0,1"
                     MouseLeftButtonDown="Header_MouseLeftButtonDown">
-                 <Grid Margin="18,0,8,0">
-                     <Grid.ColumnDefinitions>
-                         <ColumnDefinition/>
-                         <ColumnDefinition Width="Auto"/>
-                         <ColumnDefinition Width="Auto"/>
-                     </Grid.ColumnDefinitions>
+                     <Grid Margin="18,0,8,0">
+                         <Grid.ColumnDefinitions>
+                             <ColumnDefinition/>
+                             <ColumnDefinition Width="Auto"/>
+                         </Grid.ColumnDefinitions>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="WALLPAPER MATRIX" FontFamily="Consolas" FontSize="20" FontWeight="Bold" Foreground="#9DFFBD"/>
                         <TextBlock x:Name="VersionText" Text="OPERATOR CONSOLE" FontFamily="Consolas" FontSize="10" Foreground="#45A967"/>
                     </StackPanel>
-                    <Button Grid.Column="1" Content="Gloynus Aleos" Margin="0,0,10,0"
-                            Padding="10,6" VerticalAlignment="Center"
-                            Background="Transparent" BorderBrush="#164B2C"
-                            FontFamily="Consolas" FontSize="11"
-                            Style="{StaticResource ActionButton}" Click="AuthorButton_Click"
-                            ToolTip="Автор Wallpaper Matrix. Нажмите, чтобы скопировать Gloynus@gmail.com"/>
-                    <Button Grid.Column="2" Width="40" Height="40" HorizontalAlignment="Right"
+                     <Button Grid.Column="1" Width="40" Height="40" HorizontalAlignment="Right"
                             Padding="0" Style="{StaticResource ActionButton}" Click="HideButton_Click"
                             ToolTip="Отменить неприменённые изменения и скрыть консоль">
                         <Viewbox Width="13" Height="13">
@@ -2855,6 +2848,72 @@
                             </StackPanel>
                             <TextBlock Text="Закрытие этой панели скрывает её. Полный выход — через зелёный значок M в области уведомлений."
                                        Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border x:Name="AuthorSection"
+                            Style="{StaticResource SectionBorder}">
+                        <StackPanel>
+                            <TextBlock Text="АВТОР"
+                                       Style="{StaticResource SectionHeaderText}"/>
+                            <TextBlock Text="Gloynus Aleos"
+                                       Margin="0,8,0,0"
+                                       FontFamily="Consolas"
+                                       FontSize="14"
+                                       FontWeight="SemiBold"
+                                       Foreground="#9DFFBD"/>
+                            <StackPanel Orientation="Horizontal"
+                                        Margin="0,10,0,0">
+                                <Button Width="34" Height="30"
+                                        Margin="0,0,7,0"
+                                        Padding="0"
+                                        Tag="https://github.com/Gloynus/WallpaperMatrix"
+                                        Style="{StaticResource ActionButton}"
+                                        Click="AuthorLinkButton_Click"
+                                        ToolTip="Открыть страницу Wallpaper Matrix на GitHub">
+                                    <Viewbox Width="16" Height="16">
+                                        <Canvas Width="16" Height="16">
+                                            <Path Fill="#9DFFBD"
+                                                  Data="M8,0.2 C3.58,0.2 0,3.78 0,8.2 C0,11.74 2.29,14.73 5.47,15.79 C5.87,15.86 6.02,15.62 6.02,15.41 L6.01,13.92 C4,14.29 3.48,13.43 3.32,12.98 C3.23,12.75 2.84,12.04 2.5,11.85 C2.22,11.7 1.82,11.33 2.49,11.32 C3.12,11.31 3.57,11.9 3.72,12.14 C4.44,13.35 5.59,13.01 6.05,12.8 C6.12,12.28 6.33,11.93 6.56,11.73 C4.78,11.53 2.92,10.84 2.92,7.78 C2.92,6.91 3.23,6.19 3.74,5.63 C3.66,5.43 3.38,4.61 3.82,3.51 C3.82,3.51 4.49,3.3 6.02,4.33 C7.28,3.98 8.72,3.98 9.98,4.33 C11.51,3.29 12.18,3.51 12.18,3.51 C12.62,4.61 12.34,5.43 12.26,5.63 C12.77,6.19 13.08,6.9 13.08,7.78 C13.08,10.85 11.21,11.53 9.44,11.73 C9.73,11.98 9.98,12.46 9.98,13.21 L9.97,15.41 C9.97,15.62 10.12,15.87 10.52,15.79 C13.71,14.73 16,11.74 16,8.2 C16,3.78 12.42,0.2 8,0.2 Z"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                </Button>
+                                <Button Width="34" Height="30"
+                                        Margin="0,0,7,0"
+                                        Padding="0"
+                                        Tag="mailto:Gloynus@gmail.com"
+                                        Style="{StaticResource ActionButton}"
+                                        Click="AuthorLinkButton_Click"
+                                        ToolTip="Написать Gloynus@gmail.com">
+                                    <Viewbox Width="17" Height="17">
+                                        <Canvas Width="16" Height="16">
+                                            <Path Data="M1,3 L15,3 L15,13 L1,13 Z M1,4 L8,9 L15,4"
+                                                  Stroke="#9DFFBD"
+                                                  StrokeThickness="1.4"
+                                                  StrokeLineJoin="Round"
+                                                  Fill="Transparent"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                </Button>
+                                <Button Width="34" Height="30"
+                                        Padding="0"
+                                        Tag="https://t.me/Gloynus"
+                                        Style="{StaticResource ActionButton}"
+                                        Click="AuthorLinkButton_Click"
+                                        ToolTip="Открыть Telegram Gloynus">
+                                    <Viewbox Width="17" Height="17">
+                                        <Canvas Width="16" Height="16">
+                                            <Path Data="M1,7 L15,1 L11,15 L7,10 L1,7 M7,10 L11,6"
+                                                  Stroke="#9DFFBD"
+                                                  StrokeThickness="1.45"
+                                                  StrokeLineJoin="Round"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  Fill="Transparent"/>
+                                        </Canvas>
+                                    </Viewbox>
+                                </Button>
+                            </StackPanel>
                         </StackPanel>
                     </Border>
                 </StackPanel>

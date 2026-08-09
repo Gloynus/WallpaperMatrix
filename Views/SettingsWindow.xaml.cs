@@ -3952,18 +3952,28 @@ public partial class SettingsWindow : Window
             standard.AttackTransitionSeconds;
     }
 
-    private void AuthorButton_Click(object sender, RoutedEventArgs e)
+    private void AuthorLinkButton_Click(object sender, RoutedEventArgs e)
     {
+        if (sender is not FrameworkElement { Tag: string target }
+            || !Uri.TryCreate(target, UriKind.Absolute, out Uri? uri))
+        {
+            return;
+        }
+
         try
         {
-            System.Windows.Clipboard.SetText("Gloynus@gmail.com");
+            Process.Start(new ProcessStartInfo(uri.AbsoluteUri)
+            {
+                UseShellExecute = true
+            });
             StatusText.Text = _hasPendingChanges
-                ? "КОНТАКТ СКОПИРОВАН // ЕСТЬ НЕПРИМЕНЁННЫЕ ИЗМЕНЕНИЯ"
-                : "КОНТАКТ АВТОРА СКОПИРОВАН // GLOYNUS@GMAIL.COM";
+                ? "КАНАЛ АВТОРА ОТКРЫТ // ЕСТЬ НЕПРИМЕНЁННЫЕ ИЗМЕНЕНИЯ"
+                : "КАНАЛ АВТОРА ОТКРЫТ";
         }
-        catch
+        catch (Exception exception)
         {
-            StatusText.Text = "НЕ УДАЛОСЬ ПЕРЕДАТЬ КОНТАКТ В БУФЕР";
+            StatusText.Text =
+                $"НЕ УДАЛОСЬ ОТКРЫТЬ КАНАЛ АВТОРА // {exception.Message}";
         }
     }
 
