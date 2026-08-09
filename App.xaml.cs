@@ -167,11 +167,20 @@ public partial class App : System.Windows.Application
         MonitorTopology.EnsureProfiles(
             _settings,
             startupMonitors);
+        bool migratePlaylistState =
+            !_settings.HasPersistedPlaylistState;
         _playlistStore = new PlaylistStore();
         _playlistStore.LoadInto(_settings);
         MonitorSettingsSynchronizer.SynchronizePrimary(
             _settings,
             startupMonitors);
+        if (migratePlaylistState)
+        {
+            _settingsStore.Save(_settings);
+            DiagnosticLog.Write(
+                "Выбор и размещение плейлистов перенесены из старого "
+                + "документа каталога в CurrentSettings.json.");
+        }
 
         _wallpaperManager = new WallpaperManager(_settings);
         _wallpaperManager.PauseStateChanged += OnWallpaperPauseStateChanged;

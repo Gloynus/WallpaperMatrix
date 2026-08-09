@@ -458,9 +458,20 @@ internal static class MonitorTopologyValidation
                 && migratedSecondary.Settings.ActiveImagePlacement()
                     .Equivalent(new ImagePlacement
                     {
+                        FillHorizontal = false,
                         FillVertical = true
                     }),
                 "Старое раздельное состояние плейлистов не мигрировало в настройки Базы.");
+            string migratedSettingsJson =
+                SettingsFileCodec.SerializeCurrentSettings(migrated);
+            Require(
+                migratedSettingsJson.Contains(
+                    "ActiveImagePlaylistId",
+                    StringComparison.Ordinal)
+                && migratedSettingsJson.Contains(
+                    "PlaylistPresentations",
+                    StringComparison.Ordinal),
+                "Мигрированное состояние Баз не записывается в CurrentSettings.json.");
         }
         finally
         {
