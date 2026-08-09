@@ -13,7 +13,7 @@ public sealed class AppSettings
     public const double MinimumAttackTransitionSeconds = 1.0;
     public const double MaximumAttackTransitionSeconds = 600.0;
 
-    public int SettingsVersion { get; set; } = 36;
+    public int SettingsVersion { get; set; } = 37;
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public double Speed { get; set; }
     public double SpeedMin { get; set; } = 0.20;
@@ -503,6 +503,25 @@ public sealed class AppSettings
         }
         if (SettingsVersion < 36)
             SettingsVersion = 36;
+        if (SettingsVersion < 37)
+        {
+            // Replace only the previous built-in "Soft" curve.  Any curve
+            // the operator shaped or adjusted manually is deliberately kept.
+            bool adjustmentIsNeutral = StreamFilterCurveAdjustment is null
+                || (Math.Abs(StreamFilterCurveAdjustment.Character) < 0.0001
+                    && Math.Abs(StreamFilterCurveAdjustment.HorizontalShift) < 0.0001
+                    && Math.Abs(StreamFilterCurveAdjustment.VerticalShift) < 0.0001);
+            if (adjustmentIsNeutral
+                && FlowCurveMath.Equivalent(
+                    StreamFilterCurve,
+                    FlowCurveProfiles.LegacyAnalyticalSoftFilter(),
+                    increasing: true,
+                    tolerance: 0.0001))
+            {
+                StreamFilterCurve = FlowCurveProfiles.DefaultSoftFilter();
+            }
+            SettingsVersion = 37;
+        }
         SpeedMin = Math.Clamp(
             SpeedMin,
             MinimumSpeed,

@@ -20,6 +20,12 @@ public sealed class CurvePoint
 
 public static class FlowCurveProfiles
 {
+    // The calibration graph is deliberately wider than it is high.  "Soft"
+    // therefore uses a real quarter-circle in that reference rectangle, then
+    // continues along the lower edge.  The resulting points remain ordinary
+    // editable curve points after the preset is applied.
+    private const double SoftFilterReferenceAspectRatio = 1.55;
+
     public const string TerminalKind = "Terminal";
     public const string LengthKind = "Length";
     public const string SpeedKind = "Speed";
@@ -63,7 +69,13 @@ public static class FlowCurveProfiles
 
     public static List<CurvePoint> DefaultFilter() => Sample(x => x);
 
-    public static List<CurvePoint> DefaultSoftFilter() => Sample(SoftFilter);
+    public static List<CurvePoint> DefaultSoftFilter() => SampleSoftFilterArc();
+
+    // Retained for a narrow, versioned migration only.  It is not used as a
+    // preset anymore, so operator-adjusted curves can never be mistaken for
+    // the former default.
+    public static List<CurvePoint> LegacyAnalyticalSoftFilter() =>
+        Sample(LegacyAnalyticalSoftFilterValue);
 
     public static List<CurvePoint> LegacyOperatorSoftFilter() =>
     [
@@ -203,9 +215,28 @@ public static class FlowCurveProfiles
             + 0.5 * Math.Sign(centered) * Math.Pow(Math.Abs(centered), exponent);
     }
 
-    private static double SoftFilter(double x) =>
+    private static double LegacyAnalyticalSoftFilterValue(double x) =>
         0.96 * (1.0 - Math.Pow(1.0 - x, 4.0))
         + 0.04 * Math.Pow(x, 20.0);
+
+    private static List<CurvePoint> SampleSoftFilterArc()
+    {
+        double arcEnd = 1.0 / SoftFilterReferenceAspectRatio;
+        // Extra samples close to the upper-left corner retain the vertical
+        // tangent of the circle through the monotone spline evaluator.
+        double[] arcProgress = [0.02, 0.06, 0.12, 0.20, 0.32, 0.46, 0.60, 0.74, 0.87, 1.0];
+        List<CurvePoint> points = [new CurvePoint(0.0, 0.0)];
+        foreach (double progress in arcProgress)
+        {
+            double x = arcEnd * progress;
+            double y = Math.Sqrt(1.0 - Math.Pow(1.0 - progress, 2.0));
+            points.Add(new CurvePoint(x, y));
+        }
+
+        // Normalize supplies the fixed lower-right endpoint.  This makes the
+        // section after the arc a true straight lower edge in the editor.
+        return points;
+    }
 
     private static List<CurvePoint> Sample(Func<double, double> function)
     {

@@ -11,7 +11,7 @@ public static class OperatorDefaults
         AppSettings settings = new()
         {
             HasPersistedPlaylistState = true,
-            SettingsVersion = 36,
+            SettingsVersion = 37,
             SpeedMin = 0.01,
             SpeedMax = 0.20,
             Density = 0.80,
