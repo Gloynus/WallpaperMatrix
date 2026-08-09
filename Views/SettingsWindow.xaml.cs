@@ -3952,7 +3952,7 @@ public partial class SettingsWindow : Window
             standard.AttackTransitionSeconds;
     }
 
-    private void AuthorLinkButton_Click(object sender, RoutedEventArgs e)
+    private void ArchitectLinkButton_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { Tag: string target }
             || !Uri.TryCreate(target, UriKind.Absolute, out Uri? uri))
@@ -3967,13 +3967,13 @@ public partial class SettingsWindow : Window
                 UseShellExecute = true
             });
             StatusText.Text = _hasPendingChanges
-                ? "КАНАЛ АВТОРА ОТКРЫТ // ЕСТЬ НЕПРИМЕНЁННЫЕ ИЗМЕНЕНИЯ"
-                : "КАНАЛ АВТОРА ОТКРЫТ";
+                ? "КАНАЛ АРХИТЕКТОРА ОТКРЫТ // ЕСТЬ НЕПРИМЕНЁННЫЕ ИЗМЕНЕНИЯ"
+                : "КАНАЛ АРХИТЕКТОРА ОТКРЫТ";
         }
         catch (Exception exception)
         {
             StatusText.Text =
-                $"НЕ УДАЛОСЬ ОТКРЫТЬ КАНАЛ АВТОРА // {exception.Message}";
+            $"НЕ УДАЛОСЬ ОТКРЫТЬ КАНАЛ АРХИТЕКТОРА // {exception.Message}";
         }
     }
 

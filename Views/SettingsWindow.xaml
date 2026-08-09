@@ -2851,10 +2851,10 @@
                         </StackPanel>
                     </Border>
 
-                    <Border x:Name="AuthorSection"
+                    <Border x:Name="ArchitectSection"
                             Style="{StaticResource SectionBorder}">
                         <StackPanel>
-                            <TextBlock Text="АВТОР"
+                            <TextBlock Text="АРХИТЕКТОР"
                                        Style="{StaticResource SectionHeaderText}"/>
                             <TextBlock Text="Gloynus Aleos"
                                        Margin="0,8,0,0"
@@ -2869,7 +2869,7 @@
                                         Padding="0"
                                         Tag="https://github.com/Gloynus/WallpaperMatrix"
                                         Style="{StaticResource ActionButton}"
-                                        Click="AuthorLinkButton_Click"
+                                        Click="ArchitectLinkButton_Click"
                                         ToolTip="Открыть страницу Wallpaper Matrix на GitHub">
                                     <Viewbox Width="16" Height="16">
                                         <Canvas Width="16" Height="16">
@@ -2883,7 +2883,7 @@
                                         Padding="0"
                                         Tag="mailto:Gloynus@gmail.com"
                                         Style="{StaticResource ActionButton}"
-                                        Click="AuthorLinkButton_Click"
+                                        Click="ArchitectLinkButton_Click"
                                         ToolTip="Написать Gloynus@gmail.com">
                                     <Viewbox Width="17" Height="17">
                                         <Canvas Width="16" Height="16">
@@ -2899,7 +2899,7 @@
                                         Padding="0"
                                         Tag="https://t.me/Gloynus"
                                         Style="{StaticResource ActionButton}"
-                                        Click="AuthorLinkButton_Click"
+                                        Click="ArchitectLinkButton_Click"
                                         ToolTip="Открыть Telegram Gloynus">
                                     <Viewbox Width="17" Height="17">
                                         <Canvas Width="16" Height="16">

@@ -5,6 +5,7 @@
 
 ## 3.x
 
+- [3.10.10](docs/releases/3.10.10.md)
 - [3.10.9](docs/releases/3.10.9.md)
 - [3.10.8](docs/releases/3.10.8.md)
 - [3.10.7](docs/releases/3.10.7.md)
