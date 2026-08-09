@@ -134,6 +134,7 @@ public partial class SettingsWindow : Window
     private string _diagnosticLogPath = DiagnosticLog.LogPath;
     private readonly PresetStore _presetStore = new();
     private readonly PlaylistStore _playlistStore;
+    private readonly LiveSettingsPreviewSession _liveSettingsPreview = new();
     private string _playlistFileVersion = "";
     private List<OperatorPreset> _presets = [];
     private string _selectedPresetId = "";
@@ -216,6 +217,7 @@ public partial class SettingsWindow : Window
     public void LoadSettings(AppSettings settings)
     {
         LoadSettingsCore(settings, preserveAppliedSettings: false);
+        _liveSettingsPreview.Synchronize(_source);
         _playlistFileVersion = _playlistStore.FileVersion();
     }
 
@@ -528,7 +530,7 @@ public partial class SettingsWindow : Window
         UpdateDraftStatus();
         if (!_hasPendingChanges)
         {
-            Hide();
+            DiscardPreviewAndHide();
             return;
         }
 
@@ -539,6 +541,7 @@ public partial class SettingsWindow : Window
         if (!TrySaveActivePreset(updated))
             return;
         SettingsApplied?.Invoke(updated);
+        _liveSettingsPreview.Synchronize(updated);
         _playlistFileVersion = _playlistStore.FileVersion();
         _source = updated.Copy();
         _draftSettings = updated.Copy();
@@ -2102,9 +2105,10 @@ public partial class SettingsWindow : Window
             AppSettings visualPreview = requested.Copy();
             visualPreview.VirtualOutputSourceMonitorId =
                 previousSource;
-            SettingsPreviewed?.Invoke(visualPreview);
+            PublishSettingsPreview(visualPreview);
         }
         VirtualOutputRequested?.Invoke(requested, !closesCurrent);
+        _liveSettingsPreview.Synchronize(requested);
         StatusText.Text = closesCurrent
             ? "ОКНО ПОТОКА ЗАКРЫВАЕТСЯ"
             : "КОПИЯ ПОТОКА ОТКРЫВАЕТСЯ В ОТДЕЛЬНОМ ОКНЕ";
@@ -2329,7 +2333,7 @@ public partial class SettingsWindow : Window
         _fontPreviewTimer.Stop();
         _colorPreviewTimer.Stop();
         if (!HasInvalidNumericInput())
-            SettingsPreviewed?.Invoke(ReadLivePreviewSettings());
+            PublishSettingsPreview(ReadLivePreviewSettings());
     }
 
     private void UpdateMonitorRouteNotices()
@@ -2847,6 +2851,7 @@ public partial class SettingsWindow : Window
         PlaylistCatalog.Replace(_source, liveDraft.ImagePlaylists);
         _draftSettings = liveDraft.Copy();
         PlaylistsSaved?.Invoke(liveDraft);
+        _liveSettingsPreview.Synchronize(liveDraft);
         _playlistFileVersion = _playlistStore.FileVersion();
         UpdateDraftStatus();
         QueuePreview();
@@ -2949,6 +2954,7 @@ public partial class SettingsWindow : Window
         RefreshPlaylistUi();
         _playlistFileVersion = _playlistStore.FileVersion();
         PlaylistsReloaded?.Invoke(reloaded);
+        _liveSettingsPreview.Synchronize(reloaded);
         UpdateDraftStatus();
         StatusText.Text =
             "ФАЙЛ ПЛЕЙЛИСТОВ ПЕРЕЧИТАН // БАЗА ДАННЫХ СИНХРОНИЗИРОВАНА";
@@ -4301,8 +4307,12 @@ public partial class SettingsWindow : Window
         UpdateDraftStatus();
         _colorPreviewTimer.Stop();
         _previewTimer.Stop();
-        if (!_hasPendingChanges)
+        if (HasInvalidNumericInput()
+            || !_liveSettingsPreview.NeedsPublication(
+                ReadLivePreviewSettings()))
+        {
             return;
+        }
         _previewTimer.Start();
     }
 
@@ -4314,16 +4324,25 @@ public partial class SettingsWindow : Window
             ? "МАСШТАБ ЗАФИКСИРУЕТСЯ ПОСЛЕ ПАУЗЫ // ЕСТЬ НЕПРИМЕНЁННЫЕ ИЗМЕНЕНИЯ"
             : "ПАРАМЕТРЫ СОВПАДАЮТ // ПОТОК СИНХРОНИЗИРОВАН";
         _fontPreviewTimer.Stop();
-        if (_hasPendingChanges)
+        if (!HasInvalidNumericInput()
+            && _liveSettingsPreview.NeedsPublication(
+                ReadSettingsFromControls()))
+        {
             _fontPreviewTimer.Start();
+        }
     }
 
     private void QueueColorPreview()
     {
         UpdateDraftStatus();
         _previewTimer.Stop();
-        if (_hasPendingChanges && !_colorPreviewTimer.IsEnabled)
+        if (!HasInvalidNumericInput()
+            && _liveSettingsPreview.NeedsPublication(
+                ReadLivePreviewSettings())
+            && !_colorPreviewTimer.IsEnabled)
+        {
             _colorPreviewTimer.Start();
+        }
     }
 
     private void UpdateDraftStatus()
@@ -4340,14 +4359,15 @@ public partial class SettingsWindow : Window
     private void PreviewTimer_Tick(object? sender, EventArgs e)
     {
         _previewTimer.Stop();
-        SettingsPreviewed?.Invoke(ReadLivePreviewSettings());
+        if (!HasInvalidNumericInput())
+            PublishSettingsPreview(ReadLivePreviewSettings());
     }
 
     private void ColorPreviewTimer_Tick(object? sender, EventArgs e)
     {
         _colorPreviewTimer.Stop();
         if (!HasInvalidNumericInput())
-            SettingsPreviewed?.Invoke(ReadLivePreviewSettings());
+            PublishSettingsPreview(ReadLivePreviewSettings());
     }
 
     private void FontPreviewTimer_Tick(object? sender, EventArgs e)
@@ -4360,7 +4380,7 @@ public partial class SettingsWindow : Window
         _livePreviewFontSize = FontSizeSlider.Value;
         _livePreviewGlyphStretch = GlyphStretchSlider.Value;
         _livePreviewGlyphWeight = GlyphWeightSlider.Value;
-        SettingsPreviewed?.Invoke(ReadSettingsFromControls());
+        PublishSettingsPreview(ReadSettingsFromControls());
     }
 
     private AppSettings ReadLivePreviewSettings()
@@ -4377,14 +4397,18 @@ public partial class SettingsWindow : Window
         return preview;
     }
 
+    private void PublishSettingsPreview(AppSettings preview) =>
+        _liveSettingsPreview.PublishIfChanged(
+            preview,
+            settings => SettingsPreviewed?.Invoke(settings));
+
     private void DiscardPreview()
     {
         _virtualResolutionTimer.Stop();
         _previewTimer.Stop();
         _fontPreviewTimer.Stop();
         _colorPreviewTimer.Stop();
-        if (_hasPendingChanges)
-            SettingsPreviewed?.Invoke(_source.Copy());
+        PublishSettingsPreview(_source.Copy());
         LoadSettings(_source);
     }
 
@@ -4418,9 +4442,7 @@ public partial class SettingsWindow : Window
 
     private void LoadDraft(AppSettings draft)
     {
-        AppSettings applied = _source.Copy();
-        LoadSettings(draft);
-        _source = applied;
+        LoadSettingsCore(draft, preserveAppliedSettings: true);
         QueuePreview();
     }
 

@@ -12,6 +12,7 @@ internal static class MonitorTopologyValidation
     {
         ValidateImagePlacement();
         ValidateFirstRunPlaylistPersistence();
+        ValidateLiveSettingsPreviewRoundTrip();
 
         MonitorDescriptor primary = new(
             "DISPLAY-A",
@@ -203,6 +204,47 @@ internal static class MonitorTopologyValidation
         ValidateIndependentPlaylistPresentation(primary, right);
         ValidateVirtualDeviceRouting(primary, right);
         ValidatePortablePresets(primary, right, upper);
+    }
+
+    private static void ValidateLiveSettingsPreviewRoundTrip()
+    {
+        ImagePlaylist first = new() { Name = "FIRST" };
+        ImagePlaylist second = new() { Name = "SECOND" };
+        AppSettings applied = OperatorDefaults.Create();
+        applied.ImagePlaylists = [first.Copy(), second.Copy()];
+        applied.ActiveImagePlaylistId = first.Id;
+        applied.Normalize();
+
+        AppSettings alternate = applied.Copy();
+        alternate.ActiveImagePlaylistId = second.Id;
+        alternate.Normalize();
+
+        LiveSettingsPreviewSession session = new();
+        session.Synchronize(applied);
+        string publishedPlaylistId = "";
+        Require(
+            session.PublishIfChanged(
+                alternate,
+                settings => publishedPlaylistId =
+                    settings.ActiveImagePlaylistId)
+            && string.Equals(
+                publishedPlaylistId,
+                second.Id,
+                StringComparison.Ordinal),
+            "Предпросмотр не переключился на временно выбранный плейлист.");
+        Require(
+            session.PublishIfChanged(
+                applied,
+                settings => publishedPlaylistId =
+                    settings.ActiveImagePlaylistId)
+            && string.Equals(
+                publishedPlaylistId,
+                first.Id,
+                StringComparison.Ordinal),
+            "Возврат к применённому плейлисту не был опубликован в поток.");
+        Require(
+            !session.PublishIfChanged(applied, _ => { }),
+            "Неизменившийся предпросмотр был опубликован повторно.");
     }
 
     private static void ValidateFirstRunPlaylistPersistence()
