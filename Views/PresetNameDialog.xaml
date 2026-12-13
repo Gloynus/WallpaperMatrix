@@ -6,9 +6,9 @@
         Width="420" Height="180"
         WindowStartupLocation="CenterOwner"
         WindowStyle="None" ResizeMode="NoResize"
-        ShowInTaskbar="False" Background="#020806"
+        ShowInTaskbar="False" Background="#06111D"
         KeyDown="Window_KeyDown">
-    <Border BorderBrush="#238A4B" BorderThickness="1" Background="#06140C">
+    <Border BorderBrush="#398884" BorderThickness="1" Background="#0C2432">
         <Grid Margin="18">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -18,18 +18,18 @@
 
             <StackPanel>
                 <TextBlock Text="НОВЫЙ ОПЕРАТОРСКИЙ ПРЕСЕТ"
-                           Foreground="#9DFFBD" FontFamily="Consolas"
+                           Foreground="#FFE4A6" FontFamily="Consolas"
                            FontWeight="Bold" FontSize="13"/>
                 <TextBlock Text="Введите имя профиля. Дата изменения будет добавлена к имени файла автоматически."
-                           Foreground="#79A888" Margin="0,5,0,0"
+                           Foreground="#92B2C1" Margin="0,5,0,0"
                            TextWrapping="Wrap"/>
             </StackPanel>
 
             <TextBox x:Name="PresetNameInput" Grid.Row="1"
                      Margin="0,14,0,0" Height="32" MaxLength="80"
-                     Padding="8,5" Background="#020A05"
-                     Foreground="#D8FFE5" CaretBrush="#9DFFBD"
-                     BorderBrush="#238A4B" BorderThickness="1"
+                     Padding="8,5" Background="#071420"
+                     Foreground="#F1F7F9" CaretBrush="#FFE4A6"
+                     BorderBrush="#398884" BorderThickness="1"
                      FontFamily="Consolas"/>
 
             <StackPanel Grid.Row="2" Orientation="Horizontal"
@@ -37,12 +37,12 @@
                         VerticalAlignment="Bottom" Margin="0,12,0,0">
                 <Button Content="ОТМЕНА" Width="92" Height="30"
                         Margin="0,0,8,0" Click="CancelButton_Click"
-                        Background="#071B10" Foreground="#BDECCA"
-                        BorderBrush="#164B2C"/>
+                        Background="#0A2030" Foreground="#F6E6C7"
+                        BorderBrush="#25475B"/>
                 <Button Content="СОЗДАТЬ" Width="104" Height="30"
                         Click="CreateButton_Click"
-                        Background="#0E6B32" Foreground="White"
-                        BorderBrush="#35D774"/>
+                        Background="#2A6568" Foreground="White"
+                        BorderBrush="#5CDABE"/>
             </StackPanel>
         </Grid>
     </Border>

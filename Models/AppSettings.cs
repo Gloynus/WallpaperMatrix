@@ -19,6 +19,17 @@ public sealed class AppSettings
     public double SpeedMin { get; set; } = 0.20;
     public double SpeedMax { get; set; } = 1.0;
     public double Density { get; set; } = 1.0;
+    public int Motif { get; set; }
+    public Dictionary<string, string> ModeProfiles { get; set; } = [];
+    [JsonIgnore]
+    public int VisualMode => Snowfall ? 2 : FontFamily == OperatorDefaults.OrnamentFont ? 1 : 0;
+    public bool Snowfall { get; set; }
+    private bool _settles;
+    public bool SnowSettles
+    {
+        get => Snowfall || _settles;
+        set => _settles = value;
+    }
     public double FontSize { get; set; } = 24.0;
     public double GlyphStretch { get; set; }
     public double GlyphWeight { get; set; }
@@ -124,6 +135,10 @@ public sealed class AppSettings
         SpeedMin = SpeedMin,
         SpeedMax = SpeedMax,
         Density = Density,
+        Motif = Motif,
+        ModeProfiles = new(ModeProfiles),
+        Snowfall = Snowfall,
+        SnowSettles = SnowSettles,
         FontSize = FontSize,
         GlyphStretch = GlyphStretch,
         GlyphWeight = GlyphWeight,
@@ -739,12 +754,7 @@ public sealed class AppSettings
         if (presentation is not null)
             return presentation.Placement;
 
-        ImagePlaylist? playlist = ImagePlaylists.FirstOrDefault(candidate =>
-            string.Equals(
-                candidate.Id,
-                playlistId,
-                StringComparison.OrdinalIgnoreCase));
-        return playlist?.Placement ?? new ImagePlacement();
+        return new ImagePlacement();
     }
 
     public void SetImagePlacement(
@@ -757,13 +767,7 @@ public sealed class AppSettings
                 candidate.PlaylistId,
                 playlistId,
                 StringComparison.OrdinalIgnoreCase));
-        ImagePlaylist? playlist = ImagePlaylists.FirstOrDefault(candidate =>
-            string.Equals(
-                candidate.Id,
-                playlistId,
-                StringComparison.OrdinalIgnoreCase));
-        if (playlist is not null
-            && placement.Equivalent(playlist.Placement))
+        if (placement.Equivalent(new ImagePlacement()))
         {
             if (presentation is not null)
                 PlaylistPresentations.Remove(presentation);

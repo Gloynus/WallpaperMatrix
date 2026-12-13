@@ -5,7 +5,7 @@ dist-*/
 release/
 artifacts/
 Diagnostics/
-OperatorData/
+ChristmasData/
 .vs/
 .idea/
 .vscode/
@@ -14,3 +14,6 @@ OperatorData/
 *.suo
 *.log
 *.zip
+OperatorData/
+.wm-update-*/
+*.sha256

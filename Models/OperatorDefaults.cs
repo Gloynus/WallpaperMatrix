@@ -5,38 +5,41 @@ namespace WallpaperMatrix.Models;
 // reset operation.
 public static class OperatorDefaults
 {
+    public const string ChristmasPlaylistId = "christmas";
+    public const string OrnamentFont = "Рождественские узоры";
+
     public static AppSettings Create()
     {
-        ImagePlaylist playlist = new();
+        ImagePlaylist playlist = new() { Id = ChristmasPlaylistId, Name = "Сочельник" };
         AppSettings settings = new()
         {
             HasPersistedPlaylistState = true,
             SettingsVersion = 37,
-            SpeedMin = 0.01,
-            SpeedMax = 0.20,
-            Density = 0.80,
-            FontSize = 30,
-            GlyphStretch = 10,
+            SpeedMin = 0.12,
+            SpeedMax = 0.32,
+            Density = 0.96,
+            FontSize = 12,
+            GlyphStretch = -10,
             GlyphWeight = 0,
-            SignalHue = SignalColorModel.DefaultHue,
+            SignalHue = 164,
             SignalBrightness = SignalColorModel.DefaultBrightness,
-            BackgroundHue = SignalColorModel.DefaultHue,
-            BackgroundBrightness = 0.03,
+            BackgroundHue = 213,
+            BackgroundBrightness = 0.085,
             TrailLengthMin = 0.10,
-            TrailLengthMax = 1.0,
-            MemoryDurationMin = 0.10,
-            MemoryDurationMax = 2.0,
-            SignalStrengthMin = 0.25,
-            SignalStrengthMax = 1.0,
+            TrailLengthMax = 0.38,
+            MemoryDurationMin = 0.4,
+            MemoryDurationMax = 1.10,
+            SignalStrengthMin = 0.19,
+            SignalStrengthMax = 0.68,
             SignalGlowKeys = 0.30,
             SignalGlowPriority = 1.0,
             HeadBrightness = 0.60,
             HeadGlow = 1.0,
             HeadImpulseDecay = 0.06,
-            HeadImpulseProbability = 0.60,
+            HeadImpulseProbability = 0.50,
             HeadWeight = 0.50,
-            InterceptionRate = 0.40,
-            StreamLifetimeMin = 0.30,
+            InterceptionRate = 0.32,
+            StreamLifetimeMin = 1.0,
             StreamLifetimeMax = 1.0,
             SpeedCurve = CenteredCurve(),
             TrailLengthCurve = LongCurve(),
@@ -49,25 +52,25 @@ public static class OperatorDefaults
             StreamFilterCurveAdjustment = new CurveAdjustment(),
             MemoryCurveAdjustment = new CurveAdjustment(),
             FramesPerSecond = 24,
-            FontFamily = "MS Gothic",
-            ImageMode = false,
+            FontFamily = OrnamentFont,
+            ImageMode = true,
             ImagePlaylists = [playlist],
             ActiveImagePlaylistId = playlist.Id,
             ImageFolder = "",
-            ImageDurationSeconds = 30,
+            ImageDurationSeconds = 24,
             ImageFit = "Fill",
             ImageExpressiveness = 0.90,
-            ImageGlyphMatch = 0.65,
-            ImageStability = 0.30,
-            ImageResistance = 0.60,
-            ImageBrightness = 0.80,
+            ImageGlyphMatch = 0.78,
+            ImageStability = 1.0,
+            ImageResistance = 0.30,
+            ImageBrightness = 1.12,
             ImagePreparationMode = "Custom",
             ImageLocalContrast = 0.50,
             ImageDetailStrength = 0.60,
             ImageEdgeStrength = 0.50,
             ImageShadowBalance = 1.0,
             ImagePaletteAdaptation = 0.10,
-            ImageToneCalmness = 0.50,
+            ImageToneCalmness = 0.04,
             ImageStructureMode = "Tonal",
             StartWithWindows = false,
             PauseDuringFullscreenApps = true,
@@ -82,6 +85,7 @@ public static class OperatorDefaults
             VirtualMonitorDock = "Right",
             WelcomeShown = false
         };
+        settings.SetImagePlacement(playlist.Id, new ImagePlacement { FillHorizontal = false, FillVertical = false });
         settings.Normalize();
         return settings;
     }

@@ -341,7 +341,8 @@ internal sealed class NativeWallpaperWindow : IDisposable
             double startupRevealDurationSeconds = Math.Clamp(
                 _initialSettings.ImageDurationSeconds,
                 AppSettings.MinimumImageDurationSeconds,
-                AppSettings.MaximumImageDurationSeconds);
+                _initialSettings.ActiveImagePlaylistId == OperatorDefaults.ChristmasPlaylistId
+                    ? 5.0 : AppSettings.MaximumImageDurationSeconds);
 
             while (!_cancellation.IsCancellationRequested)
             {
@@ -749,6 +750,11 @@ internal sealed class NativeWallpaperWindow : IDisposable
                     continue;
                 }
 
+                // Followers share births, but hold their own snow for their own image.
+                if (scenePlan.Settings.Snowfall)
+                    flowSource = _sceneRuntimes.First(runtime =>
+                        StringComparer.OrdinalIgnoreCase.Equals(runtime.Id, scenePlan.Id));
+
                 bool hasDatabaseImage = scenePlan.Settings.ImageMode
                     && ImageForDatabaseRoot(
                         scenePlan.DatabaseRootMonitorId) is not null;
@@ -839,7 +845,7 @@ internal sealed class NativeWallpaperWindow : IDisposable
             {
                 ActivateAttackDatabase(runtime, image: null);
                 DiagnosticLog.Write(
-                    "АТАКА СИСТЕМЫ завершила отпечаток интерфейса без Базы данных: "
+                    "СНЕЖНАЯ НОЧЬ завершила отпечаток интерфейса без Базы данных: "
                     + $"root={runtime.DatabaseRootMonitorId}; "
                     + $"boundary={runtime.NoDatabaseReleaseSeconds:0.##} с.");
             }
@@ -876,7 +882,7 @@ internal sealed class NativeWallpaperWindow : IDisposable
 
             ActivateAttackDatabase(runtime, image);
             DiagnosticLog.Write(
-                "АТАКА СИСТЕМЫ передала новые струи Базе данных на "
+                "СНЕЖНАЯ НОЧЬ передала новые струи Базе данных на "
                 + "фактической смене образа: "
                 + $"root={runtime.DatabaseRootMonitorId}; "
                 + $"elapsed={composition.Clock.Elapsed.TotalSeconds:0.##} с.");

@@ -16,27 +16,27 @@ namespace WallpaperMatrix.Views;
 
 public sealed class FlowCurveEditor : FrameworkElement
 {
-    private static readonly Brush PanelBrush = FrozenBrush(3, 14, 8);
-    private static readonly Brush GraphBrush = FrozenBrush(5, 25, 13);
-    private static readonly Brush PointBrush = FrozenBrush(158, 255, 190);
-    private static readonly Brush MutedBrush = FrozenBrush(91, 145, 108);
-    private static readonly Pen BorderPen = FrozenPen(22, 75, 44, 1);
-    private static readonly Pen GridPen = FrozenPen(18, 62, 34, 1);
-    private static readonly Pen CurvePen = FrozenPen(0, 230, 103, 2);
+    private static readonly Brush PanelBrush = FrozenBrush(6, 18, 30);
+    private static readonly Brush GraphBrush = FrozenBrush(10, 31, 43);
+    private static readonly Brush PointBrush = FrozenBrush(255, 222, 158);
+    private static readonly Brush MutedBrush = FrozenBrush(131, 171, 183);
+    private static readonly Pen BorderPen = FrozenPen(43, 82, 91, 1);
+    private static readonly Pen GridPen = FrozenPen(23, 58, 75, 1);
+    private static readonly Pen CurvePen = FrozenPen(81, 225, 195, 2);
     private static readonly Typeface UiTypeface = new("Segoe UI");
-    private static readonly Typeface CodeTypeface = new("MS Gothic");
+    private static readonly Typeface CodeTypeface = new("Segoe UI Symbol");
     private static readonly Typeface CodeSemiBoldTypeface = new(
-        new System.Windows.Media.FontFamily("MS Gothic"),
+        new System.Windows.Media.FontFamily("Segoe UI Symbol"),
         FontStyles.Normal,
         FontWeights.SemiBold,
         FontStretches.Normal);
     private static readonly Typeface CodeBoldTypeface = new(
-        new System.Windows.Media.FontFamily("MS Gothic"),
+        new System.Windows.Media.FontFamily("Segoe UI Symbol"),
         FontStyles.Normal,
         FontWeights.Bold,
         FontStretches.Normal);
     private static readonly char[] PreviewGlyphs =
-        "ﾊﾐﾋｰｳｼﾅﾓﾆｻﾜﾂｵﾘ0123456789ZX".ToCharArray();
+        Rendering.MatrixGlyphSet.Glyphs.ToCharArray();
     private List<CurvePoint> _points = FlowCurveProfiles.DefaultLength();
     private string _curveKind = FlowCurveProfiles.LengthKind;
     private int _dragIndex = -1;

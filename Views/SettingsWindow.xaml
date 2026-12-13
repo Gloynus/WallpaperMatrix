@@ -8,15 +8,15 @@
         Width="740" Height="780" MinWidth="660" MinHeight="620"
         WindowStartupLocation="CenterScreen" WindowStyle="None"
         ResizeMode="CanResizeWithGrip" SizeToContent="Manual"
-        Background="#020806"
+        Background="#06111D"
         UseLayoutRounding="True" SnapsToDevicePixels="True"
         PreviewMouseWheel="SettingsWindow_PreviewMouseWheel">
     <Window.Resources>
-        <SolidColorBrush x:Key="PanelBrush" Color="#07140D"/>
-        <SolidColorBrush x:Key="LineBrush" Color="#164B2C"/>
-        <SolidColorBrush x:Key="TextBrush" Color="#D8FFE5"/>
-        <SolidColorBrush x:Key="MutedBrush" Color="#79A888"/>
-        <SolidColorBrush x:Key="GreenBrush" Color="#00E667"/>
+        <SolidColorBrush x:Key="PanelBrush" Color="#0A1D2B"/>
+        <SolidColorBrush x:Key="LineBrush" Color="#25475B"/>
+        <SolidColorBrush x:Key="TextBrush" Color="#F1F7F9"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="#92B2C1"/>
+        <SolidColorBrush x:Key="GreenBrush" Color="#FFCD79"/>
         <!-- Track derives its minimum thumb slot from half of these values. -->
         <sys:Double x:Key="{x:Static SystemParameters.VerticalScrollBarButtonHeightKey}">44</sys:Double>
         <sys:Double x:Key="{x:Static SystemParameters.HorizontalScrollBarButtonWidthKey}">44</sys:Double>
@@ -26,7 +26,7 @@
             <Setter Property="FontFamily" Value="Segoe UI"/>
         </Style>
         <Style x:Key="SectionHeaderText" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#00E667"/>
+            <Setter Property="Foreground" Value="#FFCD79"/>
             <Setter Property="FontFamily" Value="Consolas"/>
             <Setter Property="FontSize" Value="15"/>
             <Setter Property="FontWeight" Value="Bold"/>
@@ -48,8 +48,8 @@
                             </Grid.ColumnDefinitions>
                             <Border x:Name="SwitchTrack"
                                     Width="34" Height="18"
-                                    Background="#06140C"
-                                    BorderBrush="#356047"
+                                    Background="#0C2432"
+                                    BorderBrush="#365769"
                                     BorderThickness="1"
                                     CornerRadius="9"
                                     VerticalAlignment="Center">
@@ -57,7 +57,7 @@
                                          Width="12" Height="12"
                                          Margin="2"
                                          HorizontalAlignment="Left"
-                                         Fill="#79A888"/>
+                                         Fill="#92B2C1"/>
                             </Border>
                             <ContentPresenter Grid.Column="1"
                                               Margin="{TemplateBinding Padding}"
@@ -69,21 +69,21 @@
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="SwitchTrack"
                                         Property="Background"
-                                        Value="#0D4A27"/>
+                                        Value="#104A4A"/>
                                 <Setter TargetName="SwitchTrack"
                                         Property="BorderBrush"
-                                        Value="#00E667"/>
+                                        Value="#FFCD79"/>
                                 <Setter TargetName="SwitchThumb"
                                         Property="HorizontalAlignment"
                                         Value="Right"/>
                                 <Setter TargetName="SwitchThumb"
                                         Property="Fill"
-                                        Value="#83FFAA"/>
+                                        Value="#8BEBD7"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="SwitchTrack"
                                         Property="BorderBrush"
-                                        Value="#83FFAA"/>
+                                        Value="#8BEBD7"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.42"/>
@@ -97,7 +97,7 @@
         <Style x:Key="SectionHeaderToggle"
                TargetType="CheckBox"
                BasedOn="{StaticResource {x:Type CheckBox}}">
-            <Setter Property="Foreground" Value="#00E667"/>
+            <Setter Property="Foreground" Value="#FFCD79"/>
             <Setter Property="FontFamily" Value="Consolas"/>
             <Setter Property="FontSize" Value="15"/>
             <Setter Property="FontWeight" Value="Bold"/>
@@ -134,8 +134,8 @@
                                     <Thumb Width="8" Height="20">
                                         <Thumb.Template>
                                             <ControlTemplate TargetType="Thumb">
-                                                <Border Background="#031009"
-                                                        BorderBrush="#83FFAA"
+                                                <Border Background="#091B2B"
+                                                        BorderBrush="#8BEBD7"
                                                         BorderThickness="1"
                                                         CornerRadius="2"/>
                                             </ControlTemplate>
@@ -159,14 +159,14 @@
             </Setter>
         </Style>
         <Style TargetType="ComboBox">
-            <Setter Property="Background" Value="#0C2416"/>
-            <Setter Property="Foreground" Value="#12301D"/>
+            <Setter Property="Background" Value="#0F2937"/>
+            <Setter Property="Foreground" Value="#173043"/>
             <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
             <Setter Property="Padding" Value="8,5"/>
         </Style>
         <Style TargetType="ComboBoxItem">
-            <Setter Property="Background" Value="#020806"/>
-            <Setter Property="Foreground" Value="#83FFAA"/>
+            <Setter Property="Background" Value="#06111D"/>
+            <Setter Property="Foreground" Value="#8BEBD7"/>
             <Setter Property="Padding" Value="8,5"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -179,15 +179,15 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsHighlighted" Value="True">
-                                <Setter TargetName="ItemBackground" Property="Background" Value="#00E667"/>
-                                <Setter Property="Foreground" Value="#020806"/>
+                                <Setter TargetName="ItemBackground" Property="Background" Value="#FFCD79"/>
+                                <Setter Property="Foreground" Value="#06111D"/>
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="ItemBackground" Property="Background" Value="#00E667"/>
-                                <Setter Property="Foreground" Value="#020806"/>
+                                <Setter TargetName="ItemBackground" Property="Background" Value="#FFCD79"/>
+                                <Setter Property="Foreground" Value="#06111D"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Foreground" Value="#42684D"/>
+                                <Setter Property="Foreground" Value="#4C7482"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -195,9 +195,9 @@
             </Setter>
         </Style>
         <Style x:Key="FooterPresetCombo" TargetType="ComboBox">
-            <Setter Property="Foreground" Value="#9DFFBD"/>
-            <Setter Property="Background" Value="#031009"/>
-            <Setter Property="BorderBrush" Value="#238A4B"/>
+            <Setter Property="Foreground" Value="#FFE4A6"/>
+            <Setter Property="Background" Value="#091B2B"/>
+            <Setter Property="BorderBrush" Value="#398884"/>
             <Setter Property="Padding" Value="8,4,26,4"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -216,7 +216,7 @@
                                                 BorderThickness="1"
                                                 CornerRadius="3">
                                             <Path Data="M 0,0 L 4,4 L 8,0"
-                                                  Stroke="#79A888"
+                                                  Stroke="#92B2C1"
                                                   StrokeThickness="1.2"
                                                   HorizontalAlignment="Right"
                                                   VerticalAlignment="Center"
@@ -224,7 +224,7 @@
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="Chrome" Property="BorderBrush" Value="#45D47A"/>
+                                                <Setter TargetName="Chrome" Property="BorderBrush" Value="#5CD9C4"/>
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -242,8 +242,8 @@
                                    AllowsTransparency="True"
                                    Focusable="False"
                                    PopupAnimation="Fade">
-                                <Border Background="#020806"
-                                        BorderBrush="#238A4B"
+                                <Border Background="#06111D"
+                                        BorderBrush="#398884"
                                         BorderThickness="1"
                                         MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
                                     <ScrollViewer MaxHeight="260">
@@ -269,9 +269,9 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ToolTip">
-                        <Border Background="#0A2114" BorderBrush="#238A4B" BorderThickness="1"
+                        <Border Background="#0B2837" BorderBrush="#398884" BorderThickness="1"
                                 CornerRadius="4" Padding="10,7" MaxWidth="360">
-                            <TextBlock Text="{TemplateBinding Content}" Foreground="#D8FFE5"
+                            <TextBlock Text="{TemplateBinding Content}" Foreground="#F1F7F9"
                                        FontFamily="Segoe UI" FontSize="12" TextWrapping="Wrap"/>
                         </Border>
                     </ControlTemplate>
@@ -284,11 +284,11 @@
             <Setter Property="Padding" Value="5,2"/>
             <Setter Property="HorizontalContentAlignment" Value="Right"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Background" Value="#031009"/>
-            <Setter Property="Foreground" Value="#83FFAA"/>
-            <Setter Property="BorderBrush" Value="#238A4B"/>
-            <Setter Property="CaretBrush" Value="#D8FFE5"/>
-            <Setter Property="SelectionBrush" Value="#176B38"/>
+            <Setter Property="Background" Value="#091B2B"/>
+            <Setter Property="Foreground" Value="#8BEBD7"/>
+            <Setter Property="BorderBrush" Value="#398884"/>
+            <Setter Property="CaretBrush" Value="#F1F7F9"/>
+            <Setter Property="SelectionBrush" Value="#237477"/>
             <Setter Property="FontFamily" Value="Consolas"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="ToolTip" Value="Щёлкните поле и поставьте каретку перед нужной цифрой: колесо меняет именно этот разряд. В конце строки меняются единицы слева от каретки."/>
@@ -312,8 +312,8 @@
                             <Button Grid.Column="1" Content="↺"
                                     Tag="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
                                     Click="ResetParameterButton_Click"
-                                    Background="#0B2B18" Foreground="#83FFAA"
-                                    BorderBrush="#238A4B" BorderThickness="1,1,1,1"
+                                    Background="#103644" Foreground="#8BEBD7"
+                                    BorderBrush="#398884" BorderThickness="1,1,1,1"
                                     FontFamily="Segoe UI Symbol" FontSize="12"
                                     Padding="0" Focusable="False" Cursor="Hand"
                                     ToolTip="Вернуть только это значение к исходному"/>
@@ -331,9 +331,9 @@
             <Setter Property="Height" Value="18"/>
             <Setter Property="Margin" Value="6,0,0,0"/>
             <Setter Property="Padding" Value="0"/>
-            <Setter Property="Background" Value="#0A2114"/>
-            <Setter Property="Foreground" Value="#82D99F"/>
-            <Setter Property="BorderBrush" Value="#238A4B"/>
+            <Setter Property="Background" Value="#0B2837"/>
+            <Setter Property="Foreground" Value="#90CED1"/>
+            <Setter Property="BorderBrush" Value="#398884"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontFamily" Value="Consolas"/>
             <Setter Property="FontSize" Value="11"/>
@@ -354,15 +354,15 @@
             </Setter>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#125C2E"/>
-                    <Setter Property="Foreground" Value="#D8FFE5"/>
+                    <Setter Property="Background" Value="#205769"/>
+                    <Setter Property="Foreground" Value="#F1F7F9"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
         <Style x:Key="ActionButton" TargetType="Button">
-            <Setter Property="Background" Value="#0B2B18"/>
+            <Setter Property="Background" Value="#103644"/>
             <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
-            <Setter Property="BorderBrush" Value="#148744"/>
+            <Setter Property="BorderBrush" Value="#277F7B"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="14,8"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -378,7 +378,35 @@
             </Setter>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#125C2E"/>
+                    <Setter Property="Background" Value="#205769"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="SystemActionButton" TargetType="Button" BasedOn="{StaticResource ActionButton}">
+            <Setter Property="MinWidth" Value="140"/>
+            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="Padding" Value="18,8"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="#FFE4A6"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#092531"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -397,8 +425,8 @@
             <Setter Property="FontSize" Value="12"/>
         </Style>
         <Style x:Key="MonitorContextMenu" TargetType="ContextMenu">
-            <Setter Property="Background" Value="#020806"/>
-            <Setter Property="BorderBrush" Value="#238A4B"/>
+            <Setter Property="Background" Value="#06111D"/>
+            <Setter Property="BorderBrush" Value="#398884"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="4"/>
             <Setter Property="Template">
@@ -478,8 +506,8 @@
             <Setter Property="Focusable" Value="False"/>
         </Style>
         <Style x:Key="ContourTabs" TargetType="ListBox">
-            <Setter Property="Background" Value="#020806"/>
-            <Setter Property="BorderBrush" Value="#164B2C"/>
+            <Setter Property="Background" Value="#06111D"/>
+            <Setter Property="BorderBrush" Value="#25475B"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="2"/>
             <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
@@ -493,7 +521,7 @@
             <Setter Property="ItemContainerStyle">
                 <Setter.Value>
                     <Style TargetType="ListBoxItem">
-                        <Setter Property="Foreground" Value="#83FFAA"/>
+                        <Setter Property="Foreground" Value="#8BEBD7"/>
                         <Setter Property="Background" Value="Transparent"/>
                         <Setter Property="BorderBrush" Value="Transparent"/>
                         <Setter Property="BorderThickness" Value="1"/>
@@ -517,16 +545,16 @@
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
                                             <Setter TargetName="TabBorder" Property="Background"
-                                                    Value="#0C2416"/>
+                                                    Value="#0F2937"/>
                                             <Setter TargetName="TabBorder" Property="BorderBrush"
-                                                    Value="#238A4B"/>
+                                                    Value="#398884"/>
                                         </Trigger>
                                         <Trigger Property="IsSelected" Value="True">
                                             <Setter TargetName="TabBorder" Property="Background"
-                                                    Value="#00C95B"/>
+                                                    Value="#40D4B5"/>
                                             <Setter TargetName="TabBorder" Property="BorderBrush"
-                                                    Value="#83FFAA"/>
-                                            <Setter Property="Foreground" Value="#020806"/>
+                                                    Value="#8BEBD7"/>
+                                            <Setter Property="Foreground" Value="#06111D"/>
                                             <Setter Property="FontWeight" Value="Bold"/>
                                         </Trigger>
                                     </ControlTemplate.Triggers>
@@ -541,7 +569,7 @@
             <Setter Property="Width" Value="32"/>
             <Setter Property="Margin" Value="3,3,0,0"/>
             <Setter Property="FontFamily" Value="Consolas"/>
-            <Setter Property="Foreground" Value="#83FFAA"/>
+            <Setter Property="Foreground" Value="#8BEBD7"/>
         </Style>
         <Style x:Key="SectionBookmarkButton" TargetType="ToggleButton">
             <Setter Property="Width" Value="38"/>
@@ -550,9 +578,9 @@
             <Setter Property="Padding" Value="0"/>
             <Setter Property="HorizontalAlignment" Value="Left"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
-            <Setter Property="Background" Value="#061C0F"/>
-            <Setter Property="Foreground" Value="#83FFAA"/>
-            <Setter Property="BorderBrush" Value="#1B6C3A"/>
+            <Setter Property="Background" Value="#102C3D"/>
+            <Setter Property="Foreground" Value="#8BEBD7"/>
+            <Setter Property="BorderBrush" Value="#246674"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Focusable" Value="False"/>
@@ -573,16 +601,16 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="BookmarkBody"
-                                        Property="Background" Value="#0B321C"/>
+                                        Property="Background" Value="#193748"/>
                                 <Setter TargetName="BookmarkBody"
-                                        Property="BorderBrush" Value="#35D96F"/>
+                                        Property="BorderBrush" Value="#66D9B6"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
                                 <Setter TargetName="BookmarkBody"
-                                        Property="Background" Value="#00C95B"/>
+                                        Property="Background" Value="#40D4B5"/>
                                 <Setter TargetName="BookmarkBody"
-                                        Property="BorderBrush" Value="#9DFFBD"/>
-                                <Setter Property="Foreground" Value="#020806"/>
+                                        Property="BorderBrush" Value="#FFE4A6"/>
+                                <Setter Property="Foreground" Value="#06111D"/>
                                 <Setter Property="FontWeight" Value="Bold"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -622,17 +650,17 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Thumb">
                         <Border x:Name="ThumbBody"
-                                Background="#176B38" BorderBrush="#2DBD63"
+                                Background="#237477" BorderBrush="#40B3A1"
                                 BorderThickness="1" CornerRadius="3"
                                 SnapsToDevicePixels="True"/>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ThumbBody" Property="Background" Value="#00A84C"/>
-                                <Setter TargetName="ThumbBody" Property="BorderBrush" Value="#83FFAA"/>
+                                <Setter TargetName="ThumbBody" Property="Background" Value="#28AE98"/>
+                                <Setter TargetName="ThumbBody" Property="BorderBrush" Value="#8BEBD7"/>
                             </Trigger>
                             <Trigger Property="IsDragging" Value="True">
-                                <Setter TargetName="ThumbBody" Property="Background" Value="#00E667"/>
-                                <Setter TargetName="ThumbBody" Property="BorderBrush" Value="#D8FFE5"/>
+                                <Setter TargetName="ThumbBody" Property="Background" Value="#FFCD79"/>
+                                <Setter TargetName="ThumbBody" Property="BorderBrush" Value="#F1F7F9"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -649,7 +677,7 @@
                          TargetType="ScrollBar">
             <Grid Background="{TemplateBinding Background}"
                   SnapsToDevicePixels="True">
-                <Border BorderBrush="#103A22"
+                <Border BorderBrush="#163949"
                         BorderThickness="1,0,0,0"
                         IsHitTestVisible="False"/>
                 <Track x:Name="PART_Track" IsDirectionReversed="True"
@@ -677,7 +705,7 @@
                          TargetType="ScrollBar">
             <Grid Background="{TemplateBinding Background}"
                   SnapsToDevicePixels="True">
-                <Border BorderBrush="#103A22"
+                <Border BorderBrush="#163949"
                         BorderThickness="0,1,0,0"
                         IsHitTestVisible="False"/>
                 <Track x:Name="PART_Track" IsDirectionReversed="False"
@@ -703,7 +731,7 @@
         </ControlTemplate>
         <Style TargetType="ScrollBar">
             <Setter Property="Width" Value="10"/>
-            <Setter Property="Background" Value="#031009"/>
+            <Setter Property="Background" Value="#091B2B"/>
             <Setter Property="Template"
                     Value="{StaticResource MatrixVerticalScrollBarTemplate}"/>
             <Style.Triggers>
@@ -716,14 +744,14 @@
             </Style.Triggers>
         </Style>
         <Style TargetType="ListView">
-            <Setter Property="Background" Value="#020806"/>
-            <Setter Property="Foreground" Value="#83FFAA"/>
-            <Setter Property="BorderBrush" Value="#164B2C"/>
+            <Setter Property="Background" Value="#06111D"/>
+            <Setter Property="Foreground" Value="#8BEBD7"/>
+            <Setter Property="BorderBrush" Value="#25475B"/>
             <Setter Property="BorderThickness" Value="1"/>
         </Style>
         <Style TargetType="ListViewItem">
-            <Setter Property="Background" Value="#020806"/>
-            <Setter Property="Foreground" Value="#83FFAA"/>
+            <Setter Property="Background" Value="#06111D"/>
+            <Setter Property="Foreground" Value="#8BEBD7"/>
             <Setter Property="Padding" Value="7,4"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="Template">
@@ -735,19 +763,19 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="RowBackground" Property="Background" Value="#0F6D34"/>
-                                <Setter Property="Foreground" Value="#020806"/>
+                                <Setter TargetName="RowBackground" Property="Background" Value="#28605A"/>
+                                <Setter Property="Foreground" Value="#06111D"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="RowBackground" Property="Background" Value="#124527"/>
+                                <Setter TargetName="RowBackground" Property="Background" Value="#1B4955"/>
                             </Trigger>
                             <MultiTrigger>
                                 <MultiTrigger.Conditions>
                                     <Condition Property="IsSelected" Value="True"/>
                                     <Condition Property="IsMouseOver" Value="True"/>
                                 </MultiTrigger.Conditions>
-                                <Setter TargetName="RowBackground" Property="Background" Value="#00E667"/>
-                                <Setter Property="Foreground" Value="#020806"/>
+                                <Setter TargetName="RowBackground" Property="Background" Value="#FFCD79"/>
+                                <Setter Property="Foreground" Value="#06111D"/>
                             </MultiTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -755,15 +783,15 @@
             </Setter>
         </Style>
         <Style TargetType="DataGrid">
-            <Setter Property="Background" Value="#020806"/>
-            <Setter Property="Foreground" Value="#83FFAA"/>
-            <Setter Property="BorderBrush" Value="#164B2C"/>
+            <Setter Property="Background" Value="#06111D"/>
+            <Setter Property="Foreground" Value="#8BEBD7"/>
+            <Setter Property="BorderBrush" Value="#25475B"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="GridLinesVisibility" Value="Vertical"/>
-            <Setter Property="VerticalGridLinesBrush" Value="#103A22"/>
-            <Setter Property="HorizontalGridLinesBrush" Value="#103A22"/>
-            <Setter Property="RowBackground" Value="#020806"/>
-            <Setter Property="AlternatingRowBackground" Value="#04110A"/>
+            <Setter Property="VerticalGridLinesBrush" Value="#163949"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#163949"/>
+            <Setter Property="RowBackground" Value="#06111D"/>
+            <Setter Property="AlternatingRowBackground" Value="#0A1926"/>
             <Setter Property="HeadersVisibility" Value="Column"/>
             <Setter Property="CanUserAddRows" Value="False"/>
             <Setter Property="CanUserDeleteRows" Value="False"/>
@@ -776,9 +804,9 @@
             <Setter Property="ColumnHeaderHeight" Value="28"/>
         </Style>
         <Style TargetType="DataGridColumnHeader">
-            <Setter Property="Background" Value="#082116"/>
-            <Setter Property="Foreground" Value="#79D998"/>
-            <Setter Property="BorderBrush" Value="#164B2C"/>
+            <Setter Property="Background" Value="#102938"/>
+            <Setter Property="Foreground" Value="#83CCCB"/>
+            <Setter Property="BorderBrush" Value="#25475B"/>
             <Setter Property="BorderThickness" Value="0,0,1,1"/>
             <Setter Property="Padding" Value="8,4"/>
             <Setter Property="FontFamily" Value="Consolas"/>
@@ -786,24 +814,24 @@
             <Setter Property="FontWeight" Value="Bold"/>
         </Style>
         <Style TargetType="DataGridRow">
-            <Setter Property="Foreground" Value="#83FFAA"/>
+            <Setter Property="Foreground" Value="#8BEBD7"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding Exists}" Value="False">
                     <Setter Property="Foreground" Value="#A95A61"/>
                 </DataTrigger>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#124527"/>
+                    <Setter Property="Background" Value="#1B4955"/>
                 </Trigger>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#00E667"/>
-                    <Setter Property="Foreground" Value="#020806"/>
+                    <Setter Property="Background" Value="#FFCD79"/>
+                    <Setter Property="Foreground" Value="#06111D"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
         <Style TargetType="DataGridCell">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderBrush" Value="#103A22"/>
+            <Setter Property="BorderBrush" Value="#163949"/>
             <Setter Property="BorderThickness" Value="0,0,1,0"/>
             <Setter Property="Padding" Value="7,3"/>
             <Setter Property="Foreground"
@@ -816,8 +844,8 @@
             </Style.Triggers>
         </Style>
         <Style x:Key="MatrixMenuItem" TargetType="MenuItem">
-            <Setter Property="Background" Value="#020806"/>
-            <Setter Property="Foreground" Value="#83FFAA"/>
+            <Setter Property="Background" Value="#06111D"/>
+            <Setter Property="Foreground" Value="#8BEBD7"/>
             <Setter Property="Padding" Value="11,7"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontSize" Value="12"/>
@@ -835,11 +863,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsHighlighted" Value="True">
-                                <Setter TargetName="MenuRow" Property="Background" Value="#00E667"/>
-                                <Setter Property="Foreground" Value="#020806"/>
+                                <Setter TargetName="MenuRow" Property="Background" Value="#FFCD79"/>
+                                <Setter Property="Foreground" Value="#06111D"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Foreground" Value="#42684D"/>
+                                <Setter Property="Foreground" Value="#4C7482"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -852,7 +880,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Separator">
-                        <Border Height="1" Background="#164B2C"/>
+                        <Border Height="1" Background="#25475B"/>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -866,7 +894,7 @@
             <Setter Property="Margin" Value="0,0,0,12"/>
         </Style>
         <Style x:Key="SubsectionBorder" TargetType="Border">
-            <Setter Property="Background" Value="#04110A"/>
+            <Setter Property="Background" Value="#0A1926"/>
             <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="4"/>
@@ -875,7 +903,7 @@
         </Style>
     </Window.Resources>
 
-    <Border BorderBrush="#1A6B38" BorderThickness="1">
+    <Border BorderBrush="#376370" BorderThickness="1">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="58"/>
@@ -883,16 +911,17 @@
                 <RowDefinition Height="94"/>
             </Grid.RowDefinitions>
 
-            <Border Grid.Row="0" Background="#061C0F" BorderBrush="#164B2C" BorderThickness="0,0,0,1"
+            <Border Grid.Row="0" Background="#102C3D" BorderBrush="#25475B" BorderThickness="0,0,0,1"
                     MouseLeftButtonDown="Header_MouseLeftButtonDown">
                      <Grid Margin="18,0,8,0">
                          <Grid.ColumnDefinitions>
                              <ColumnDefinition/>
                              <ColumnDefinition Width="Auto"/>
                          </Grid.ColumnDefinitions>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="WALLPAPER MATRIX" FontFamily="Consolas" FontSize="20" FontWeight="Bold" Foreground="#9DFFBD"/>
-                        <TextBlock x:Name="VersionText" Text="OPERATOR CONSOLE" FontFamily="Consolas" FontSize="10" Foreground="#45A967"/>
+                    <Image Width="40" Height="40" Source="/Assets/WallpaperMatrix.ico" HorizontalAlignment="Left"/>
+                    <StackPanel VerticalAlignment="Center" Margin="54,0,0,0">
+                        <TextBlock x:Name="BrandTitle" Text="WALLPAPER MATRIX" FontFamily="Consolas" FontSize="20" FontWeight="Bold" Foreground="#FFE4A6"/>
+                        <TextBlock x:Name="VersionText" Text="OPERATOR CONSOLE" FontFamily="Consolas" FontSize="10" Foreground="#91C7C7"/>
                     </StackPanel>
                      <Button Grid.Column="1" Width="40" Height="40" HorizontalAlignment="Right"
                             Padding="0" Style="{StaticResource ActionButton}" Click="HideButton_Click"
@@ -900,7 +929,7 @@
                         <Viewbox Width="13" Height="13">
                             <Canvas Width="14" Height="14">
                                 <Path Data="M 1,1 L 13,13 M 13,1 L 1,13"
-                                      Stroke="#D8FFE5" StrokeThickness="1.8"
+                                      Stroke="#F1F7F9" StrokeThickness="1.8"
                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                             </Canvas>
                         </Viewbox>
@@ -941,7 +970,7 @@
                                            Margin="0,0,10,0"
                                            VerticalAlignment="Center"
                                            FontFamily="Consolas"
-                                           Foreground="#83FFAA"
+                                           Foreground="#8BEBD7"
                                            TextWrapping="Wrap"/>
                                 <StackPanel Grid.Column="2"
                                             Orientation="Horizontal"
@@ -960,15 +989,15 @@
                                             ToolTip="Открыть журнал диагностики"/>
                                 </StackPanel>
                             </Grid>
-                            <Border Background="#020806"
-                                    BorderBrush="#164B2C"
+                            <Border Background="#06111D"
+                                    BorderBrush="#25475B"
                                     BorderThickness="1"
                                     CornerRadius="5"
                                     Padding="0">
                                 <Grid>
                                     <ScrollViewer x:Name="MonitorTopologyScrollViewer"
                                                   Height="330"
-                                                  Background="#020806"
+                                                  Background="#06111D"
                                                   HorizontalScrollBarVisibility="Auto"
                                                   VerticalScrollBarVisibility="Auto"
                                                   CanContentScroll="False"
@@ -1048,7 +1077,7 @@
                     </Border>
                     <Border Style="{StaticResource SectionBorder}" Visibility="Collapsed">
                         <StackPanel>
-                            <TextBlock Text="ПОТОК КОДА" FontFamily="Consolas" FontWeight="Bold" Foreground="#00E667" Margin="0,0,0,12"/>
+                            <TextBlock Text="ПОТОК" FontFamily="Consolas" FontWeight="Bold" Foreground="#FFCD79" Margin="0,0,0,12"/>
 
                             <StackPanel Orientation="Horizontal" Visibility="Collapsed">
                                 <TextBlock Text="Скорость потоков"/>
@@ -1062,7 +1091,7 @@
                                         <TextBlock Text="От" Foreground="{StaticResource MutedBrush}"/>
                                         <StackPanel Grid.Column="1" Orientation="Horizontal">
                                             <TextBox x:Name="SpeedMinInput" Tag="SpeedMin" Style="{StaticResource NumericInput}"/>
-                                            <TextBlock Text="%/с" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#83FFAA"/>
+                                            <TextBlock Text="%/с" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#8BEBD7"/>
                                         </StackPanel>
                                     </Grid>
                                     <Slider x:Name="SpeedMinSlider" Minimum="0.01" Maximum="1" TickFrequency="0.01" ValueChanged="SpeedRangeSlider_ValueChanged"/>
@@ -1073,7 +1102,7 @@
                                         <TextBlock Text="До" Foreground="{StaticResource MutedBrush}"/>
                                         <StackPanel Grid.Column="1" Orientation="Horizontal">
                                             <TextBox x:Name="SpeedMaxInput" Tag="SpeedMax" Style="{StaticResource NumericInput}"/>
-                                            <TextBlock Text="%/с" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#83FFAA"/>
+                                            <TextBlock Text="%/с" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#8BEBD7"/>
                                         </StackPanel>
                                     </Grid>
                                     <Slider x:Name="SpeedMaxSlider" Minimum="0.01" Maximum="1" TickFrequency="0.01" ValueChanged="SpeedRangeSlider_ValueChanged"/>
@@ -1088,7 +1117,7 @@
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                                     <TextBox x:Name="DensityInput" Tag="Density" Style="{StaticResource NumericInput}"/>
-                                    <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#83FFAA"/>
+                                    <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#8BEBD7"/>
                                 </StackPanel>
                             </Grid>
                             <Slider x:Name="DensitySlider" Visibility="Collapsed" Minimum="0.05" Maximum="1" TickFrequency="0.01" ValueChanged="AnySlider_ValueChanged"/>
@@ -1105,7 +1134,7 @@
                                         <TextBlock Text="От" Foreground="{StaticResource MutedBrush}"/>
                                         <StackPanel Grid.Column="1" Orientation="Horizontal">
                                             <TextBox x:Name="TrailMinInput" Tag="TrailMin" Style="{StaticResource NumericInput}"/>
-                                            <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#83FFAA"/>
+                                            <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#8BEBD7"/>
                                         </StackPanel>
                                     </Grid>
                                     <Slider x:Name="TrailMinSlider" Minimum="0" Maximum="1" TickFrequency="0.01" ValueChanged="TrailRangeSlider_ValueChanged"/>
@@ -1116,7 +1145,7 @@
                                         <TextBlock Text="До" Foreground="{StaticResource MutedBrush}"/>
                                         <StackPanel Grid.Column="1" Orientation="Horizontal">
                                             <TextBox x:Name="TrailMaxInput" Tag="TrailMax" Style="{StaticResource NumericInput}"/>
-                                            <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#83FFAA"/>
+                                            <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#8BEBD7"/>
                                         </StackPanel>
                                     </Grid>
                                     <Slider x:Name="TrailMaxSlider" Minimum="0" Maximum="1" TickFrequency="0.01" ValueChanged="TrailRangeSlider_ValueChanged"/>
@@ -1131,7 +1160,7 @@
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                                     <TextBox x:Name="GlowInput" Tag="Glow" Style="{StaticResource NumericInput}"/>
-                                    <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#83FFAA"/>
+                                    <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#8BEBD7"/>
                                 </StackPanel>
                             </Grid>
                             <Slider x:Name="SignalMinSlider" Visibility="Collapsed"
@@ -1166,7 +1195,7 @@
                                         </StackPanel>
                                         <StackPanel Grid.Column="1" Orientation="Horizontal">
                                             <TextBox x:Name="HeadBrightnessInput" Tag="HeadBrightness" Style="{StaticResource NumericInput}"/>
-                                            <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#83FFAA"/>
+                                            <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#8BEBD7"/>
                                         </StackPanel>
                                     </Grid>
                                     <Slider x:Name="HeadBrightnessSlider" Minimum="0" Maximum="1" TickFrequency="0.01" ValueChanged="AnySlider_ValueChanged"/>
@@ -1180,7 +1209,7 @@
                                         </StackPanel>
                                         <StackPanel Grid.Column="1" Orientation="Horizontal">
                                             <TextBox x:Name="HeadWeightInput" Tag="HeadWeight" Style="{StaticResource NumericInput}"/>
-                                            <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#83FFAA"/>
+                                            <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#8BEBD7"/>
                                         </StackPanel>
                                     </Grid>
                              <Slider x:Name="HeadWeightSlider" Minimum="0" Maximum="1" TickFrequency="0.01" ValueChanged="AnySlider_ValueChanged"/>
@@ -1204,7 +1233,7 @@
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                                     <TextBox x:Name="HeadHighlightLengthInput" Tag="HeadHighlightLength" Style="{StaticResource NumericInput}"/>
-                                    <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#83FFAA"/>
+                                    <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#8BEBD7"/>
                                 </StackPanel>
                             </Grid>
                             <Slider x:Name="HeadGlowSlider" Visibility="Collapsed"
@@ -1253,8 +1282,8 @@
                             </Grid>
                             <Border x:Name="FlowRoutingNotice"
                                     Visibility="Collapsed"
-                                    Background="#04140B"
-                                    BorderBrush="#1A6B38"
+                                    Background="#081927"
+                                    BorderBrush="#376370"
                                     BorderThickness="1"
                                     CornerRadius="4"
                                     Padding="14,12"
@@ -1269,7 +1298,7 @@
                                                    Text="КОНТУР ПОЛУЧЕН ИЗ ДРУГОГО УЗЛА"
                                                    FontFamily="Consolas"
                                                    FontWeight="Bold"
-                                                   Foreground="#83FFAA"/>
+                                                   Foreground="#8BEBD7"/>
                                         <TextBlock x:Name="FlowRoutingNoticeText"
                                                    Margin="0,5,12,0"
                                                    Foreground="{StaticResource MutedBrush}"
@@ -1285,13 +1314,24 @@
                                     </Button>
                                 </Grid>
                             </Border>
+                            <Grid x:Name="SnowControls" Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <TextBlock Text="РЕЖИМ" FontFamily="Consolas" FontWeight="Bold"
+                                           Foreground="#A1B8C6" VerticalAlignment="Center" Margin="0,0,18,0"/>
+                                <ListBox x:Name="VisualSelector" Grid.Column="1" Style="{StaticResource ContourTabs}"
+                                         SelectionChanged="ModeChanged">
+                                    <ListBoxItem Content="МАТРИЦА" Tag="#77EDAC"/>
+                                    <ListBoxItem Content="ГИРЛЯНДА" Tag="#FFD084"/>
+                                    <ListBoxItem Content="СНЕГОПАД" Tag="#A2DFFF"/>
+                                </ListBox>
+                            </Grid>
                             <ListBox x:Name="CurveKindCombo"
                                      Style="{StaticResource ContourTabs}"
                                      PreviewMouseLeftButtonDown="CurveKindTabs_PreviewMouseLeftButtonDown"
                                      SelectionChanged="CurveKindCombo_SelectionChanged">
                                 <ListBoxItem Content="ТЕРМИНАЛ" Tag="Terminal"/>
                                 <ListBoxItem Content="СКОРОСТЬ" Tag="Speed"/>
-                                <ListBoxItem Content="ОБЪЁМ" Tag="Length"/>
+                                <ListBoxItem x:Name="SizeTab" Content="ОБЪЁМ" Tag="Length"/>
                                 <ListBoxItem Content="СИГНАЛ" Tag="Signal"/>
                                 <ListBoxItem Content="ФИЛЬТРАЦИЯ" Tag="Filter"/>
                                 <ListBoxItem Content="ПАМЯТЬ" Tag="Memory"/>
@@ -1309,7 +1349,7 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Text="ПРОФИЛЬ" FontFamily="Consolas"
-                                           Foreground="#83FFAA" VerticalAlignment="Center"/>
+                                           Foreground="#8BEBD7" VerticalAlignment="Center"/>
                                 <ComboBox Grid.Column="1" x:Name="CurvePresetCombo"
                                           Margin="7,0,0,0"
                                           SelectionChanged="CurvePresetCombo_SelectionChanged"/>
@@ -1332,7 +1372,7 @@
                                         Margin="4,0,0,0"/>
                             </Grid>
                             <Border x:Name="CurveCanvasBorder" Height="360" Margin="0,12,0,0"
-                                    Background="#031009" BorderBrush="#164B2C"
+                                    Background="#091B2B" BorderBrush="#25475B"
                                     BorderThickness="1" CornerRadius="5">
                                 <Grid Margin="8">
                                     <Grid.RowDefinitions>
@@ -1347,25 +1387,25 @@
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock Text="ПЛОТНОСТЬ" FontFamily="Consolas"
-                                                       FontWeight="Bold" Foreground="#83FFAA"/>
+                                                       FontWeight="Bold" Foreground="#8BEBD7"/>
                                             <Button Style="{StaticResource HelpButton}"
-                                                    ToolTip="Определяет долю активных вертикальных каналов."/>
+                                                    x:Name="ModeHint1" ToolTip="Определяет долю активных вертикальных каналов."/>
                                             <TextBox x:Name="CalibrationDensityInput" Tag="Density"
                                                      Margin="7,0,0,0" Style="{StaticResource NumericInput}"/>
                                             <TextBlock Text="%" Margin="3,3,0,0" FontFamily="Consolas"
-                                                       Foreground="#83FFAA"/>
+                                                       Foreground="#8BEBD7"/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="1" Orientation="Horizontal"
                                                     HorizontalAlignment="Right" VerticalAlignment="Center">
                                             <TextBlock Text="ПЕРЕХВАТ" FontFamily="Consolas"
-                                                       FontWeight="Bold" Foreground="#83FFAA"/>
+                                                       FontWeight="Bold" Foreground="#8BEBD7"/>
                                             <Button Style="{StaticResource HelpButton}"
-                                                    ToolTip="Задаёт вероятность появления новой струи в занятой колонке."/>
+                                                    x:Name="ModeHint2" ToolTip="Задаёт вероятность появления новой струи в занятой колонке."/>
                                             <TextBox x:Name="CalibrationInterceptionInput"
                                                      Tag="Interception" Margin="7,0,0,0"
                                                      Style="{StaticResource NumericInput}"/>
                                             <TextBlock Text="%" Margin="3,3,0,0"
-                                                       FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                       FontFamily="Consolas" Foreground="#8BEBD7"/>
                                         </StackPanel>
                                     </Grid>
 
@@ -1378,18 +1418,18 @@
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock Text="ЯРКОСТЬ СТРУЙ"
                                                        FontFamily="Consolas" FontWeight="Bold"
-                                                       Foreground="#83FFAA"/>
+                                                       Foreground="#8BEBD7"/>
                                             <Button Style="{StaticResource HelpButton}"
-                                                    ToolTip="Задаёт диапазон базовой яркости струй по шкале 0–16."/>
+                                                    x:Name="ModeHint3" ToolTip="Задаёт диапазон базовой яркости струй по шкале 0–16."/>
                                         </StackPanel>
                                         <StackPanel Grid.Column="1" Margin="12,0,0,0"
                                                     VerticalAlignment="Center">
                                             <StackPanel Orientation="Horizontal"
                                                         HorizontalAlignment="Center">
                                                 <TextBlock Text="КЛЮЧИ" FontFamily="Consolas"
-                                                           FontWeight="Bold" Foreground="#83FFAA"/>
+                                                           FontWeight="Bold" Foreground="#8BEBD7"/>
                                                 <Button Style="{StaticResource HelpButton}"
-                                                    ToolTip="Определяет долю новых струй с фосфорным свечением."/>
+                                                    x:Name="ModeHint4" ToolTip="Определяет долю новых струй с фосфорным свечением."/>
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal"
                                                         HorizontalAlignment="Center" Margin="0,5,0,0">
@@ -1397,7 +1437,7 @@
                                                          Tag="SignalGlowKeys"
                                                          Style="{StaticResource NumericInput}"/>
                                                 <TextBlock Text="%" Margin="3,3,0,0"
-                                                           FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                           FontFamily="Consolas" Foreground="#8BEBD7"/>
                                             </StackPanel>
                                         </StackPanel>
                                         <StackPanel Grid.Column="2" Margin="12,0,0,0"
@@ -1405,9 +1445,9 @@
                                             <StackPanel Orientation="Horizontal"
                                                         HorizontalAlignment="Center">
                                                 <TextBlock Text="ПРИОРИТЕТ" FontFamily="Consolas"
-                                                           FontWeight="Bold" Foreground="#83FFAA"/>
+                                                           FontWeight="Bold" Foreground="#8BEBD7"/>
                                                 <Button Style="{StaticResource HelpButton}"
-                                                    ToolTip="Определяет силу мягкого ореола светящихся струй в диапазоне 0–200%."/>
+                                                    x:Name="ModeHint5" ToolTip="Определяет силу мягкого ореола светящихся струй в диапазоне 0–200%."/>
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal"
                                                         HorizontalAlignment="Center" Margin="0,5,0,0">
@@ -1415,7 +1455,7 @@
                                                          Tag="SignalGlowPriority"
                                                          Style="{StaticResource NumericInput}"/>
                                                 <TextBlock Text="%" Margin="3,3,0,0"
-                                                           FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                           FontFamily="Consolas" Foreground="#8BEBD7"/>
                                             </StackPanel>
                                         </StackPanel>
                                     </Grid>
@@ -1424,9 +1464,9 @@
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock Text="МЕДЛЕННЫЕ СТРУИ ВЫШЕ  //  БЫСТРЫЕ НИЖЕ"
                                                        FontFamily="Consolas" FontWeight="Bold"
-                                                       Foreground="#83FFAA"/>
+                                                       Foreground="#8BEBD7"/>
                                             <Button Style="{StaticResource HelpButton}"
-                                                ToolTip="Распределяет скорости между границами От и До."/>
+                                                x:Name="ModeHint6" ToolTip="Распределяет скорости между границами От и До."/>
                                          </StackPanel>
                                     </Grid>
 
@@ -1434,9 +1474,9 @@
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock Text="КОРОТКАЯ ЖИЗНЬ ВЫШЕ  //  ПОЛНЫЙ ПРОХОД НИЖЕ"
                                                        FontFamily="Consolas" FontWeight="Bold"
-                                                       Foreground="#83FFAA"/>
+                                                       Foreground="#8BEBD7"/>
                                             <Button Style="{StaticResource HelpButton}"
-                                                ToolTip="Распределяет глубину прохождения струй по экрану."/>
+                                                x:Name="ModeHint7" ToolTip="Распределяет глубину прохождения струй по экрану."/>
                                         </StackPanel>
                                     </Grid>
 
@@ -1444,9 +1484,9 @@
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <TextBlock Text="ВРЕМЯ УГАСАНИЯ СИМВОЛОВ"
                                                        FontFamily="Consolas"
-                                                       FontWeight="Bold" Foreground="#83FFAA"/>
+                                                       FontWeight="Bold" Foreground="#8BEBD7"/>
                                             <Button Style="{StaticResource HelpButton}"
-                                                ToolTip="Память умножает назначенный Объём струи и задаёт длину единого градиента угасания. 100% — один Объём, 200% — два; кривая распределяет значения между От и До."/>
+                                                x:Name="ModeHint8" ToolTip="Память умножает назначенный Объём струи и задаёт длину единого градиента угасания. 100% — один Объём, 200% — два; кривая распределяет значения между От и До."/>
                                         </StackPanel>
                                     </Grid>
 
@@ -1461,72 +1501,72 @@
                                         <StackPanel VerticalAlignment="Center">
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                 <TextBlock Text="ЯРКОСТЬ" FontFamily="Consolas"
-                                                           FontWeight="Bold" Foreground="#83FFAA"/>
+                                                           FontWeight="Bold" Foreground="#8BEBD7"/>
                                                 <Button Style="{StaticResource HelpButton}"
-                                                    ToolTip="Определяет белизну ведущего знака."/>
+                                                    x:Name="ModeHint9" ToolTip="Определяет белизну ведущего знака."/>
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5,0,0">
                                                 <TextBox x:Name="CalibrationHeadBrightnessInput" Tag="HeadBrightness"
                                                          Style="{StaticResource NumericInput}"/>
                                                 <TextBlock Text="%" Margin="3,3,0,0" FontFamily="Consolas"
-                                                           Foreground="#83FFAA"/>
+                                                           Foreground="#8BEBD7"/>
                                             </StackPanel>
                                         </StackPanel>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                 <TextBlock Text="ЖИРНОСТЬ" FontFamily="Consolas"
-                                                           FontWeight="Bold" Foreground="#83FFAA"/>
+                                                           FontWeight="Bold" Foreground="#8BEBD7"/>
                                                 <Button Style="{StaticResource HelpButton}"
-                                                    ToolTip="Определяет толщину ведущего знака."/>
+                                                    x:Name="ModeHint10" ToolTip="Определяет толщину ведущего знака."/>
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5,0,0">
                                                 <TextBox x:Name="CalibrationHeadWeightInput" Tag="HeadWeight"
                                                          Style="{StaticResource NumericInput}"/>
                                                 <TextBlock Text="%" Margin="3,3,0,0" FontFamily="Consolas"
-                                                           Foreground="#83FFAA"/>
+                                                           Foreground="#8BEBD7"/>
                                             </StackPanel>
                                         </StackPanel>
                                         <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                 <TextBlock Text="ОРЕОЛ" FontFamily="Consolas"
-                                                           FontWeight="Bold" Foreground="#83FFAA"/>
+                                                           FontWeight="Bold" Foreground="#8BEBD7"/>
                                                 <Button Style="{StaticResource HelpButton}"
-                                                    ToolTip="Определяет силу мягкого ореола ведущего знака в диапазоне 0–200%."/>
+                                                    x:Name="ModeHint11" ToolTip="Определяет силу мягкого ореола ведущего знака в диапазоне 0–200%."/>
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5,0,0">
                                                 <TextBox x:Name="CalibrationHeadGlowInput"
                                                          Tag="HeadGlow" Style="{StaticResource NumericInput}"/>
                                                 <TextBlock Text="%" Margin="3,3,0,0" FontFamily="Consolas"
-                                                           Foreground="#83FFAA"/>
+                                                           Foreground="#8BEBD7"/>
                                             </StackPanel>
                                         </StackPanel>
                                         <StackPanel Grid.Column="3" VerticalAlignment="Center">
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                 <TextBlock Text="УГАСАНИЕ" FontFamily="Consolas"
-                                                           FontWeight="Bold" Foreground="#83FFAA"/>
+                                                           FontWeight="Bold" Foreground="#8BEBD7"/>
                                                 <Button Style="{StaticResource HelpButton}"
-                                                    ToolTip="Задаёт длину и смещение градиента Импульса вдоль шлейфа."/>
+                                                    x:Name="ModeHint12" ToolTip="Задаёт длину и смещение градиента Импульса вдоль шлейфа."/>
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5,0,0">
                                                 <TextBox x:Name="CalibrationHeadImpulseDecayInput"
                                                          Tag="HeadImpulseDecay" Style="{StaticResource NumericInput}"/>
                                                 <TextBlock Text="%" Margin="3,3,0,0" FontFamily="Consolas"
-                                                           Foreground="#83FFAA"/>
+                                                           Foreground="#8BEBD7"/>
                                             </StackPanel>
                                         </StackPanel>
                                         <StackPanel Grid.Column="4" VerticalAlignment="Center">
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                                 <TextBlock Text="ВЕРОЯТНОСТЬ" FontFamily="Consolas"
-                                                           FontWeight="Bold" Foreground="#83FFAA"/>
+                                                           FontWeight="Bold" Foreground="#8BEBD7"/>
                                                 <Button Style="{StaticResource HelpButton}"
-                                                    ToolTip="Определяет долю новых струй с Импульсом."/>
+                                                    x:Name="ModeHint13" ToolTip="Определяет долю новых струй с Импульсом."/>
                                             </StackPanel>
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5,0,0">
                                                 <TextBox x:Name="CalibrationHeadImpulseProbabilityInput"
                                                          Tag="HeadImpulseProbability"
                                                          Style="{StaticResource NumericInput}"/>
                                                 <TextBlock Text="%" Margin="3,3,0,0"
-                                                           FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                           FontFamily="Consolas" Foreground="#8BEBD7"/>
                                             </StackPanel>
                                         </StackPanel>
                                     </Grid>
@@ -1538,7 +1578,7 @@
                                         </Grid.ColumnDefinitions>
 
                                         <Grid Margin="0,0,8,0">
-                                            <Border Width="1" Background="#164B2C"
+                                            <Border Width="1" Background="#25475B"
                                                     HorizontalAlignment="Right"
                                                     Margin="0,22,0,24"/>
                                             <Grid x:Name="LengthAxisPanel">
@@ -1546,10 +1586,10 @@
                                                             HorizontalAlignment="Right"
                                                             VerticalAlignment="Top" Margin="0,16,7,0">
                                                     <TextBlock Text="ДО" FontFamily="Consolas"
-                                                               FontWeight="Bold" Foreground="#83FFAA"
+                                                               FontWeight="Bold" Foreground="#8BEBD7"
                                                                VerticalAlignment="Center"/>
                                                     <Button Style="{StaticResource HelpButton}"
-                                                            ToolTip="Максимальный Объём новой струи: 0% — без обычного шлейфа; 100% — одна высота экрана."/>
+                                                            x:Name="ModeHint14" ToolTip="Максимальный Объём новой струи: 0% — без обычного шлейфа; 100% — одна высота экрана."/>
                                                     <TextBox x:Name="CalibrationTrailMaxInput" Tag="TrailMax"
                                                              Margin="5,0,0,0" Style="{StaticResource NumericInput}"/>
                                                     <TextBlock Text="%"
@@ -1559,10 +1599,10 @@
                                                             HorizontalAlignment="Right"
                                                             VerticalAlignment="Bottom" Margin="0,0,7,18">
                                                     <TextBlock Text="ОТ" FontFamily="Consolas"
-                                                               FontWeight="Bold" Foreground="#83FFAA"
+                                                               FontWeight="Bold" Foreground="#8BEBD7"
                                                                VerticalAlignment="Center"/>
                                                     <Button Style="{StaticResource HelpButton}"
-                                                            ToolTip="Минимальный Объём новой струи в процентах высоты экрана."/>
+                                                            x:Name="ModeHint15" ToolTip="Минимальный Объём новой струи в процентах высоты экрана."/>
                                                     <TextBox x:Name="CalibrationTrailMinInput" Tag="TrailMin"
                                                              Margin="5,0,0,0" Style="{StaticResource NumericInput}"/>
                                                     <TextBlock Text="%"
@@ -1575,10 +1615,10 @@
                                                             HorizontalAlignment="Right"
                                                             VerticalAlignment="Top" Margin="0,16,7,0">
                                                     <TextBlock Text="ДО" FontFamily="Consolas"
-                                                               FontWeight="Bold" Foreground="#83FFAA"
+                                                               FontWeight="Bold" Foreground="#8BEBD7"
                                                                VerticalAlignment="Center"/>
                                                     <Button Style="{StaticResource HelpButton}"
-                                                            ToolTip="Задаёт максимальную базовую яркость струи по шкале 0–16."/>
+                                                            x:Name="ModeHint16" ToolTip="Задаёт максимальную базовую яркость струи по шкале 0–16."/>
                                                     <TextBox x:Name="CalibrationSignalMaxInput"
                                                              Tag="SignalMax" Margin="5,0,0,0"
                                                              Style="{StaticResource NumericInput}"/>
@@ -1589,10 +1629,10 @@
                                                             HorizontalAlignment="Right"
                                                             VerticalAlignment="Bottom" Margin="0,0,7,18">
                                                     <TextBlock Text="ОТ" FontFamily="Consolas"
-                                                               FontWeight="Bold" Foreground="#83FFAA"
+                                                               FontWeight="Bold" Foreground="#8BEBD7"
                                                                VerticalAlignment="Center"/>
                                                     <Button Style="{StaticResource HelpButton}"
-                                                            ToolTip="Задаёт минимальную базовую яркость струи по шкале 0–16."/>
+                                                            x:Name="ModeHint17" ToolTip="Задаёт минимальную базовую яркость струи по шкале 0–16."/>
                                                     <TextBox x:Name="CalibrationSignalMinInput"
                                                              Tag="SignalMin" Margin="5,0,0,0"
                                                              Style="{StaticResource NumericInput}"/>
@@ -1606,7 +1646,7 @@
                                                             HorizontalAlignment="Right"
                                                             VerticalAlignment="Top" Margin="0,16,7,0">
                                                     <TextBlock Text="ОТ" FontFamily="Consolas"
-                                                               FontWeight="Bold" Foreground="#83FFAA"
+                                                               FontWeight="Bold" Foreground="#8BEBD7"
                                                                VerticalAlignment="Center"/>
                                                     <Button Style="{StaticResource HelpButton}"
                                                             ToolTip="Задаёт минимальную скорость в процентах высоты экрана за секунду."/>
@@ -1621,7 +1661,7 @@
                                                             HorizontalAlignment="Right"
                                                             VerticalAlignment="Bottom" Margin="0,0,7,18">
                                                     <TextBlock Text="ДО" FontFamily="Consolas"
-                                                               FontWeight="Bold" Foreground="#83FFAA"
+                                                               FontWeight="Bold" Foreground="#8BEBD7"
                                                                VerticalAlignment="Center"/>
                                                     <Button Style="{StaticResource HelpButton}"
                                                             ToolTip="Задаёт максимальную скорость в процентах высоты экрана за секунду."/>
@@ -1639,10 +1679,10 @@
                                                             HorizontalAlignment="Right"
                                                             VerticalAlignment="Top" Margin="0,16,7,0">
                                                     <TextBlock Text="ОТ" FontFamily="Consolas"
-                                                               FontWeight="Bold" Foreground="#83FFAA"
+                                                               FontWeight="Bold" Foreground="#8BEBD7"
                                                                VerticalAlignment="Center"/>
                                                     <Button Style="{StaticResource HelpButton}"
-                                                            ToolTip="Задаёт минимальную глубину прохождения струи по экрану."/>
+                                                            x:Name="ModeHint18" ToolTip="Задаёт минимальную глубину прохождения струи по экрану."/>
                                                     <TextBox x:Name="CalibrationStreamLifetimeMinInput"
                                                              Tag="StreamLifetimeMin" Margin="5,0,0,0"
                                                              Style="{StaticResource NumericInput}"/>
@@ -1653,10 +1693,10 @@
                                                             HorizontalAlignment="Right"
                                                             VerticalAlignment="Bottom" Margin="0,0,7,18">
                                                     <TextBlock Text="ДО" FontFamily="Consolas"
-                                                               FontWeight="Bold" Foreground="#83FFAA"
+                                                               FontWeight="Bold" Foreground="#8BEBD7"
                                                                VerticalAlignment="Center"/>
                                                     <Button Style="{StaticResource HelpButton}"
-                                                            ToolTip="Задаёт максимальную глубину прохождения струи по экрану."/>
+                                                            x:Name="ModeHint19" ToolTip="Задаёт максимальную глубину прохождения струи по экрану."/>
                                                     <TextBox x:Name="CalibrationStreamLifetimeMaxInput"
                                                              Tag="StreamLifetimeMax" Margin="5,0,0,0"
                                                              Style="{StaticResource NumericInput}"/>
@@ -1670,10 +1710,10 @@
                                                             HorizontalAlignment="Right"
                                                             VerticalAlignment="Top" Margin="0,16,7,0">
                                                     <TextBlock Text="ДО" FontFamily="Consolas"
-                                                               FontWeight="Bold" Foreground="#83FFAA"
+                                                               FontWeight="Bold" Foreground="#8BEBD7"
                                                                VerticalAlignment="Center"/>
                                                     <Button Style="{StaticResource HelpButton}"
-                                                            ToolTip="Максимальная длина градиента новой струи относительно её Объёма. Ползунок: до 300%; ручной ввод: до 1000%."/>
+                                                            x:Name="ModeHint20" ToolTip="Максимальная длина градиента новой струи относительно её Объёма. Ползунок: до 300%; ручной ввод: до 1000%."/>
                                                     <TextBox x:Name="CalibrationMemoryMaxInput"
                                                              Tag="MemoryMax" Margin="5,0,0,0"
                                                              Style="{StaticResource NumericInput}"/>
@@ -1684,10 +1724,10 @@
                                                             HorizontalAlignment="Right"
                                                             VerticalAlignment="Bottom" Margin="0,0,7,18">
                                                     <TextBlock Text="ОТ" FontFamily="Consolas"
-                                                               FontWeight="Bold" Foreground="#83FFAA"
+                                                               FontWeight="Bold" Foreground="#8BEBD7"
                                                                VerticalAlignment="Center"/>
                                                     <Button Style="{StaticResource HelpButton}"
-                                                            ToolTip="Минимальная длина градиента относительно Объёма. 0% — после Импульса обычного символа нет; 100% — градиент длиной в один Объём."/>
+                                                            x:Name="ModeHint21" ToolTip="Минимальная длина градиента относительно Объёма. 0% — после Импульса обычного символа нет; 100% — градиент длиной в один Объём."/>
                                                     <TextBox x:Name="CalibrationMemoryMinInput"
                                                              Tag="MemoryMin" Margin="5,0,0,0"
                                                              Style="{StaticResource NumericInput}"/>
@@ -1699,10 +1739,10 @@
                                             <Grid x:Name="NormalizedAxisPanel" Visibility="Collapsed">
                                                 <TextBlock Text="ИМПУЛЬС" HorizontalAlignment="Right"
                                                            VerticalAlignment="Top" Margin="0,20,7,0"
-                                                           FontFamily="Consolas" Foreground="#83FFAA"/>
-                                                <TextBlock Text="КОД" HorizontalAlignment="Right"
+                                                           FontFamily="Consolas" Foreground="#8BEBD7"/>
+                                                <TextBlock Text="СВЕТ" HorizontalAlignment="Right"
                                                            VerticalAlignment="Bottom" Margin="0,0,7,22"
-                                                           FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                           FontFamily="Consolas" Foreground="#8BEBD7"/>
                                             </Grid>
                                         </Grid>
 
@@ -1758,8 +1798,8 @@
                                        Margin="0,7,0,0"/>
                             <Border x:Name="TerminalSettingsPanel" Height="360"
                                     Margin="0,12,0,0"
-                                    Background="#031009"
-                                    BorderBrush="#164B2C"
+                                    Background="#091B2B"
+                                    BorderBrush="#25475B"
                                     BorderThickness="1"
                                     CornerRadius="5"
                                     ClipToBounds="True"
@@ -1775,8 +1815,8 @@
                                     <RowDefinition Height="Auto"/>
                                 </Grid.RowDefinitions>
 
-                                <Border Margin="8,8,8,5" Background="#010503"
-                                        BorderBrush="#164B2C" BorderThickness="1"
+                                <Border Margin="8,8,8,5" Background="#05101C"
+                                        BorderBrush="#25475B" BorderThickness="1"
                                         CornerRadius="4" ClipToBounds="True">
                                     <local:TerminalPreview x:Name="TerminalCodePreview"/>
                                 </Border>
@@ -1789,17 +1829,17 @@
                                         <ColumnDefinition/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="ШРИФТ КОДА" FontFamily="Consolas"
+                                        <TextBlock x:Name="MotifTitle" Text="ШРИФТ" FontFamily="Consolas"
                                                    FontSize="12" FontWeight="Bold"
-                                                   Foreground="#83FFAA"/>
+                                                   Foreground="#8BEBD7"/>
                                         <Button Style="{StaticResource HelpButton}"
-                                                ToolTip="Выбирает системный шрифт потока с подстановкой отсутствующих знаков."/>
+                                                ToolTip="Выберите шрифт, набор украшений или форму кристаллов для активного режима."/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal"
                                                 Margin="10,0,0,0">
                                         <TextBlock Text="РАЗМЕР" FontFamily="Consolas"
                                                    FontSize="12" FontWeight="Bold"
-                                                   Foreground="#83FFAA"/>
+                                                   Foreground="#8BEBD7"/>
                                         <Button Style="{StaticResource HelpButton}"
                                                 ToolTip="Размер знака: 1 px выводится как точка, 48 px — как крупный символ."/>
                                     </StackPanel>
@@ -1807,7 +1847,7 @@
                                                 Margin="10,0,0,0">
                                         <TextBlock Text="ВЫСОТА" FontFamily="Consolas"
                                                    FontSize="12" FontWeight="Bold"
-                                                   Foreground="#83FFAA"/>
+                                                   Foreground="#8BEBD7"/>
                                         <Button Style="{StaticResource HelpButton}"
                                                 ToolTip="Меняет вертикальные пропорции. 0 — исходная высота; −99 — однопиксельная полоса; 200 — двойная высота."/>
                                     </StackPanel>
@@ -1815,7 +1855,7 @@
                                                 Margin="10,0,0,0">
                                         <TextBlock Text="ЖИРНОСТЬ" FontFamily="Consolas"
                                                    FontSize="12" FontWeight="Bold"
-                                                   Foreground="#83FFAA"/>
+                                                   Foreground="#8BEBD7"/>
                                         <Button Style="{StaticResource HelpButton}"
                                                 ToolTip="Толщина всех знаков: 0 — исходное начертание шрифта; отрицательные значения утончают его; 100% максимально усиливает жирность."/>
                                     </StackPanel>
@@ -1833,10 +1873,16 @@
                                             <ColumnDefinition/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
+                                        <ComboBox x:Name="MotifCombo" Grid.ColumnSpan="2" Visibility="Collapsed"
+                                                  SelectionChanged="MotifChanged" Padding="7,3">
+                                            <ComboBoxItem Content="Все узоры"/>
+                                            <ComboBoxItem Content="Звёзды"/>
+                                            <ComboBoxItem Content="Подвески"/>
+                                        </ComboBox>
                                         <ComboBox x:Name="FontCombo" MaxDropDownHeight="360"
                                                   IsTextSearchEnabled="True"
                                                   Padding="7,3"/>
-                                        <Button Grid.Column="1"
+                                        <Button Grid.Column="1" x:Name="ResetFontButton"
                                                 Style="{StaticResource ResetParameterButton}"
                                                 Tag="FontFamily"/>
                                     </Grid>
@@ -1845,21 +1891,21 @@
                                         <TextBox x:Name="FontSizeInput" Tag="FontSize"
                                                  Width="82" Style="{StaticResource NumericInput}"/>
                                         <TextBlock Text="px" Margin="4,3,0,0"
-                                                   FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                   FontFamily="Consolas" Foreground="#8BEBD7"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="2" Orientation="Horizontal"
                                                 Margin="10,0,0,0">
                                         <TextBox x:Name="GlyphStretchInput" Tag="GlyphStretch"
                                                  Width="82" Style="{StaticResource NumericInput}"/>
                                         <TextBlock Text="%" Margin="4,3,0,0"
-                                                   FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                   FontFamily="Consolas" Foreground="#8BEBD7"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="3" Orientation="Horizontal"
                                                 Margin="10,0,0,0">
                                         <TextBox x:Name="GlyphWeightInput" Tag="GlyphWeight"
                                                  Width="82" Style="{StaticResource NumericInput}"/>
                                         <TextBlock Text="%" Margin="4,3,0,0"
-                                                   FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                   FontFamily="Consolas" Foreground="#8BEBD7"/>
                                     </StackPanel>
                                 </Grid>
 
@@ -1872,12 +1918,12 @@
                                     <StackPanel Orientation="Horizontal"
                                                 VerticalAlignment="Center">
                                         <TextBlock Text="СИМВОЛ СПЕКТР" FontFamily="Consolas"
-                                                   FontWeight="Bold" Foreground="#83FFAA"/>
+                                                   FontWeight="Bold" Foreground="#8BEBD7"/>
                                         <Button Style="{StaticResource HelpButton}"
                                                 ToolTip="Выбирает единый оттенок знаков и мягкого фосфорного ореола во всём цветовом спектре."/>
                                         <Border x:Name="SignalHueSwatch" Width="18" Height="18"
                                                 Margin="7,0,0,0" CornerRadius="3"
-                                                BorderBrush="#83FFAA" BorderThickness="1"/>
+                                                BorderBrush="#8BEBD7" BorderThickness="1"/>
                                     </StackPanel>
                                     <Grid Grid.Column="1" Height="24" Margin="10,0,8,0">
                                         <Border Height="8" VerticalAlignment="Center"
@@ -1905,7 +1951,7 @@
                                         <TextBox x:Name="SignalHueInput" Tag="SignalHue"
                                                  Width="78" Style="{StaticResource NumericInput}"/>
                                         <TextBlock Text="°" Margin="4,3,0,0"
-                                                   FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                   FontFamily="Consolas" Foreground="#8BEBD7"/>
                                     </StackPanel>
                                 </Grid>
 
@@ -1920,7 +1966,7 @@
                                         <TextBlock Text="СИМВОЛ ЯРКОСТЬ"
                                                    FontFamily="Consolas"
                                                    FontWeight="Bold"
-                                                   Foreground="#83FFAA"/>
+                                                   Foreground="#8BEBD7"/>
                                         <Button Style="{StaticResource HelpButton}"
                                                 ToolTip="Общая яркость цветной палитры: 0% — чёрный, 100% — чистый выбранный спектр, 200% — белый. Сила сигнала и Импульс сохраняют собственные настройки."/>
                                     </StackPanel>
@@ -1933,7 +1979,7 @@
                                                     <GradientStop Color="#000000"
                                                                   Offset="0"/>
                                                     <GradientStop x:Name="SignalBrightnessGradientStop"
-                                                                  Color="#00FF6A"
+                                                                  Color="#66F0D8"
                                                                   Offset="0.5"/>
                                                     <GradientStop Color="#FFFFFF"
                                                                   Offset="1"/>
@@ -1955,7 +2001,7 @@
                                                  Style="{StaticResource NumericInput}"/>
                                         <TextBlock Text="%" Margin="4,3,0,0"
                                                    FontFamily="Consolas"
-                                                   Foreground="#83FFAA"/>
+                                                   Foreground="#8BEBD7"/>
                                     </StackPanel>
                                 </Grid>
 
@@ -1968,12 +2014,12 @@
                                     <StackPanel Orientation="Horizontal"
                                                 VerticalAlignment="Center">
                                         <TextBlock Text="ФОН СПЕКТР" FontFamily="Consolas"
-                                                   FontWeight="Bold" Foreground="#83FFAA"/>
+                                                   FontWeight="Bold" Foreground="#8BEBD7"/>
                                         <Button Style="{StaticResource HelpButton}"
                                                 ToolTip="Выбирает оттенок фона терминала. При яркости 0% фон остаётся чисто чёрным."/>
                                         <Border x:Name="BackgroundHueSwatch" Width="18" Height="18"
                                                 Margin="7,0,0,0" CornerRadius="3"
-                                                BorderBrush="#83FFAA" BorderThickness="1"/>
+                                                BorderBrush="#8BEBD7" BorderThickness="1"/>
                                     </StackPanel>
                                     <Grid Grid.Column="1" Height="24" Margin="10,0,8,0">
                                         <Border Height="8" VerticalAlignment="Center"
@@ -2001,7 +2047,7 @@
                                         <TextBox x:Name="BackgroundHueInput" Tag="BackgroundHue"
                                                  Width="78" Style="{StaticResource NumericInput}"/>
                                         <TextBlock Text="°" Margin="4,3,0,0"
-                                                   FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                   FontFamily="Consolas" Foreground="#8BEBD7"/>
                                     </StackPanel>
                                 </Grid>
 
@@ -2014,7 +2060,7 @@
                                     <StackPanel Orientation="Horizontal"
                                                 VerticalAlignment="Center">
                                         <TextBlock Text="ФОН ЯРКОСТЬ" FontFamily="Consolas"
-                                                   FontWeight="Bold" Foreground="#83FFAA"/>
+                                                   FontWeight="Bold" Foreground="#8BEBD7"/>
                                         <Button Style="{StaticResource HelpButton}"
                                                 ToolTip="Яркость фона: 0% — чёрный, 100% — чистый выбранный спектр, 200% — белый."/>
                                     </StackPanel>
@@ -2025,7 +2071,7 @@
                                                 <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
                                                     <GradientStop Color="#000000" Offset="0"/>
                                                     <GradientStop x:Name="BackgroundBrightnessGradientStop"
-                                                                  Color="#00FF6A" Offset="0.5"/>
+                                                                  Color="#66F0D8" Offset="0.5"/>
                                                     <GradientStop Color="#FFFFFF" Offset="1"/>
                                                 </LinearGradientBrush>
                                             </Border.Background>
@@ -2041,7 +2087,7 @@
                                                  Tag="BackgroundBrightness"
                                                  Width="78" Style="{StaticResource NumericInput}"/>
                                         <TextBlock Text="%" Margin="4,3,0,0"
-                                                   FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                   FontFamily="Consolas" Foreground="#8BEBD7"/>
                                     </StackPanel>
                                 </Grid>
                               </Grid>
@@ -2075,10 +2121,18 @@
                                         Tag="DatabaseBlock" VerticalAlignment="Center"
                                         ToolTip="Сбросить всю базу данных"/>
                             </Grid>
+                            <StackPanel x:Name="RevealModes" Orientation="Horizontal" Margin="0,12,0,4">
+                                <TextBlock Text="ПРОЯВЛЕНИЕ" FontFamily="Consolas" Foreground="#A1B8C6" Margin="0,0,18,0"/>
+                                <RadioButton x:Name="SnowBrush" Content="Кисть" Foreground="#CDE3EA" GroupName="Reveal"
+                                             ToolTip="Поток продолжает движение и оставляет след."/>
+                                <RadioButton x:Name="SnowSettles" Content="Оседание" Margin="20,0,0,0"
+                                             Foreground="#CDE3EA" GroupName="Reveal"
+                                             ToolTip="Частица задерживается в образе и затем продолжает путь."/>
+                            </StackPanel>
                             <Border x:Name="DatabaseRoutingNotice"
                                     Visibility="Collapsed"
-                                    Background="#04140B"
-                                    BorderBrush="#1A6B38"
+                                    Background="#081927"
+                                    BorderBrush="#376370"
                                     BorderThickness="1"
                                     CornerRadius="4"
                                     Padding="14,12"
@@ -2092,7 +2146,7 @@
                                         <TextBlock x:Name="DatabaseRoutingNoticeTitle"
                                                    FontFamily="Consolas"
                                                    FontWeight="Bold"
-                                                   Foreground="#83FFAA"/>
+                                                   Foreground="#8BEBD7"/>
                                         <TextBlock x:Name="DatabaseRoutingNoticeText"
                                                    Margin="0,5,12,0"
                                                    Foreground="{StaticResource MutedBrush}"
@@ -2114,14 +2168,14 @@
                             <TextBlock Text="ИСТОЧНИКИ"
                                        Style="{StaticResource SectionHeaderText}"
                                        Margin="0,0,0,7"/>
-                            <TextBlock Text="Фотографии не рисуются поверх обоев: свет и контуры собираются только из зелёных символов."
+                            <TextBlock Text="Добавьте фотографии или выберите плейлист. Образ проявляется при прохождении потока."
                                        Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,12"/>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
                                 <TextBlock Text="Плейлист образов"/>
                                 <Button Style="{StaticResource HelpButton}"
                                         ToolTip="Определяет набор и порядок образов для показа."/>
                             </StackPanel>
-                            <Border Background="#04110A" BorderBrush="#164B2C" BorderThickness="1"
+                            <Border Background="#0A1926" BorderBrush="#25475B" BorderThickness="1"
                                     CornerRadius="4" Padding="10">
                                 <StackPanel x:Name="PlaylistEditorPanel">
                                     <Grid>
@@ -2163,8 +2217,8 @@
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
                                                 <TextBox x:Name="PlaylistNameTextBox"
-                                                         Background="#031009" Foreground="#83FFAA"
-                                                         BorderBrush="#164B2C" Padding="8,6"
+                                                         Background="#091B2B" Foreground="#8BEBD7"
+                                                         BorderBrush="#25475B" Padding="8,6"
                                                          FontFamily="Consolas"
                                                          TextChanged="PlaylistNameTextBox_TextChanged"/>
                                                 <Button Grid.Column="1" Content="&#xE74E;"
@@ -2221,7 +2275,7 @@
                                               PreviewMouseRightButtonDown="PlaylistList_PreviewMouseRightButtonDown"
                                               SizeChanged="PlaylistList_SizeChanged">
                                         <DataGrid.ContextMenu>
-                                            <ContextMenu Background="#020806" BorderBrush="#238A4B"
+                                            <ContextMenu Background="#06111D" BorderBrush="#398884"
                                                          BorderThickness="1" Padding="3">
                                                 <MenuItem Header="＋  Новый плейлист" Style="{StaticResource MatrixMenuItem}"
                                                           Click="NewPlaylistButton_Click"/>
@@ -2399,7 +2453,7 @@
                                                      Style="{StaticResource NumericInput}"
                                                      ToolTip="Ползунок: 3–300 с. Ручной ввод: 0,1–600 с."/>
                                             <TextBlock Text="с" Margin="4,3,0,0"
-                                                       FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                       FontFamily="Consolas" Foreground="#8BEBD7"/>
                                         </StackPanel>
                                     </Grid>
                                     <Slider x:Name="DurationSlider" Minimum="3" Maximum="300"
@@ -2494,7 +2548,7 @@
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal">
                                                 <TextBox x:Name="ImageLocalContrastInput" Tag="ImageLocalContrast" Style="{StaticResource NumericInput}"/>
-                                                <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#8BEBD7"/>
                                             </StackPanel>
                                         </Grid>
                                         <Slider x:Name="ImageLocalContrastSlider" Minimum="0" Maximum="1" TickFrequency="0.01" ValueChanged="AnySlider_ValueChanged"/>
@@ -2509,7 +2563,7 @@
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal">
                                                 <TextBox x:Name="ImageDetailStrengthInput" Tag="ImageDetailStrength" Style="{StaticResource NumericInput}"/>
-                                                <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#8BEBD7"/>
                                             </StackPanel>
                                         </Grid>
                                         <Slider x:Name="ImageDetailStrengthSlider" Minimum="0" Maximum="1" TickFrequency="0.01" ValueChanged="AnySlider_ValueChanged"/>
@@ -2524,7 +2578,7 @@
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal">
                                                 <TextBox x:Name="ImageEdgeStrengthInput" Tag="ImageEdgeStrength" Style="{StaticResource NumericInput}"/>
-                                                <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#8BEBD7"/>
                                             </StackPanel>
                                         </Grid>
                                         <Slider x:Name="ImageEdgeStrengthSlider" Minimum="0" Maximum="1" TickFrequency="0.01" ValueChanged="AnySlider_ValueChanged"/>
@@ -2541,7 +2595,7 @@
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal">
                                                 <TextBox x:Name="ImageShadowBalanceInput" Tag="ImageShadowBalance" Style="{StaticResource NumericInput}"/>
-                                                <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#8BEBD7"/>
                                             </StackPanel>
                                         </Grid>
                                         <Slider x:Name="ImageShadowBalanceSlider" Minimum="0" Maximum="1" TickFrequency="0.01" ValueChanged="AnySlider_ValueChanged"/>
@@ -2558,7 +2612,7 @@
                                                 <TextBox x:Name="ImagePaletteAdaptationInput"
                                                          Tag="ImagePaletteAdaptation"
                                                          Style="{StaticResource NumericInput}"/>
-                                                <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#8BEBD7"/>
                                             </StackPanel>
                                         </Grid>
                                         <Slider x:Name="ImagePaletteAdaptationSlider"
@@ -2577,7 +2631,7 @@
                                                 <TextBox x:Name="ImageToneCalmnessInput"
                                                          Tag="ImageToneCalmness"
                                                          Style="{StaticResource NumericInput}"/>
-                                                <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#8BEBD7"/>
                                             </StackPanel>
                                         </Grid>
                                         <Slider x:Name="ImageToneCalmnessSlider"
@@ -2621,7 +2675,7 @@
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal">
                                                 <TextBox x:Name="ImageGlyphMatchInput" Tag="ImageGlyphMatch" Style="{StaticResource NumericInput}"/>
-                                                <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#8BEBD7"/>
                                             </StackPanel>
                                         </Grid>
                                         <Slider x:Name="ImageGlyphMatchSlider" Minimum="0" Maximum="1" TickFrequency="0.01" ValueChanged="AnySlider_ValueChanged"/>
@@ -2632,11 +2686,11 @@
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="Стабильность света"/>
                                                 <Button Style="{StaticResource HelpButton}"
-                                                        ToolTip="Доля Цикла образа, в течение которой новый видимый символ сохраняет требуемую изображением яркость. После этого он угасает по своей Памяти."/>
+                                                        ToolTip="Доля Цикла образа, в течение которой новый видимый символ сохраняет требуемую изображением яркость. В режиме оседания по истечении этого времени снежинка продолжает полёт. В остальных режимах след угасает по своей Памяти."/>
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal">
                                                 <TextBox x:Name="ImageStabilityInput" Tag="ImageStability" Style="{StaticResource NumericInput}"/>
-                                                <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#8BEBD7"/>
                                             </StackPanel>
                                         </Grid>
                                         <Slider x:Name="ImageStabilitySlider" Minimum="0" Maximum="1" TickFrequency="0.01" ValueChanged="AnySlider_ValueChanged"/>
@@ -2651,7 +2705,7 @@
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal">
                                                 <TextBox x:Name="ImageResistanceInput" Tag="ImageResistance" Style="{StaticResource NumericInput}"/>
-                                                <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#8BEBD7"/>
                                             </StackPanel>
                                         </Grid>
                                         <Slider x:Name="ImageResistanceSlider" Minimum="0" Maximum="1" TickFrequency="0.01" ValueChanged="AnySlider_ValueChanged"/>
@@ -2668,7 +2722,7 @@
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal">
                                                 <TextBox x:Name="ImageBrightnessInput" Tag="ImageBrightness" Style="{StaticResource NumericInput}"/>
-                                                <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#8BEBD7"/>
                                             </StackPanel>
                                         </Grid>
                                         <Slider x:Name="ImageBrightnessSlider" Minimum="0" Maximum="1.5" TickFrequency="0.01" ValueChanged="AnySlider_ValueChanged"/>
@@ -2683,7 +2737,7 @@
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal">
                                                 <TextBox x:Name="ImageExpressivenessInput" Tag="ImageExpressiveness" Style="{StaticResource NumericInput}"/>
-                                                <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                <TextBlock Text="%" Margin="4,3,0,0" FontFamily="Consolas" Foreground="#8BEBD7"/>
                                             </StackPanel>
                                         </Grid>
                                         <Slider x:Name="ImageExpressivenessSlider" Minimum="0" Maximum="1.5" TickFrequency="0.01" ValueChanged="AnySlider_ValueChanged"/>
@@ -2706,7 +2760,7 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Orientation="Horizontal">
                                     <CheckBox x:Name="AttackSystemEnabledCheck"
-                                              Content="АТАКА СИСТЕМЫ"
+                                              Content="СНЕЖНАЯ НОЧЬ"
                                               Style="{StaticResource SectionHeaderToggle}"/>
                                     <Button Style="{StaticResource HelpButton}"
                                             VerticalAlignment="Center"
@@ -2716,7 +2770,7 @@
                                         Style="{StaticResource ResetParameterButton}"
                                         Tag="AttackBlock"
                                         VerticalAlignment="Center"
-                                        ToolTip="Сбросить настройки атаки системы"/>
+                                        ToolTip="Сбросить настройки снежной ночи"/>
                             </Grid>
                             <StackPanel x:Name="AttackContentPanel"
                                         Margin="0,10,0,0">
@@ -2735,7 +2789,7 @@
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="Бездействие"/>
                                                 <Button Style="{StaticResource HelpButton}"
-                                                        ToolTip="Задаёт время без ввода, после которого начинается атака."/>
+                                                        ToolTip="Задаёт время без ввода, после которого включается «Снежная ночь»."/>
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" Orientation="Horizontal">
                                                 <TextBox x:Name="AttackIdleMinutesInput"
@@ -2743,7 +2797,7 @@
                                                          Style="{StaticResource NumericInput}"
                                                          ToolTip="Ползунок: 1–120 мин. Ручной ввод: 1–1440 мин."/>
                                                 <TextBlock Text="мин" Margin="4,3,0,0"
-                                                           FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                           FontFamily="Consolas" Foreground="#8BEBD7"/>
                                             </StackPanel>
                                         </Grid>
                                         <Slider x:Name="AttackIdleMinutesSlider"
@@ -2768,7 +2822,7 @@
                                                          Style="{StaticResource NumericInput}"
                                                          ToolTip="Градиентный захват сверху вниз. Ползунок: 1–60 с. Ручной ввод: 1–600 с. Поток продолжает двигаться с обычной скоростью."/>
                                                 <TextBlock Text="с" Margin="4,3,0,0"
-                                                           FontFamily="Consolas" Foreground="#83FFAA"/>
+                                                           FontFamily="Consolas" Foreground="#8BEBD7"/>
                                             </StackPanel>
                                         </Grid>
                                         <Slider x:Name="AttackTransitionSecondsSlider"
@@ -2782,11 +2836,11 @@
                                            FontSize="12"
                                            TextWrapping="Wrap">
                                     <Run Text="Чтобы не пропустить Атаку системы, задайте Бездействие короче времени "/>
-                                    <Hyperlink Foreground="#62FF8F"
+                                    <Hyperlink Foreground="#62EBC9"
                                                Cursor="Hand"
                                                Click="OpenPowerSettingsLink_Click">отключения экрана</Hyperlink>
                                     <Run Text=" и запуска "/>
-                                    <Hyperlink Foreground="#62FF8F"
+                                    <Hyperlink Foreground="#62EBC9"
                                                Cursor="Hand"
                                                Click="OpenScreenSaverSettingsLink_Click">системной заставки</Hyperlink><Run Text="."/>
                                 </TextBlock>
@@ -2796,7 +2850,7 @@
                                         Style="{StaticResource ActionButton}"
                                         Click="TestAttackButton_Click"
                                         ToolTip="Немедленно показать переход без ожидания таймера.">
-                                    <TextBlock Text="ПРОВЕРИТЬ АТАКУ"
+                                    <TextBlock Text="ПРОВЕРИТЬ РЕЖИМ"
                                                Margin="14,2"/>
                                 </Button>
                             </StackPanel>
@@ -2846,8 +2900,12 @@
                                 <Button Style="{StaticResource HelpButton}" VerticalAlignment="Center"
                                         ToolTip="Запускает приложение вместе со входом текущего пользователя в Windows."/>
                             </StackPanel>
-                            <TextBlock Text="Закрытие этой панели скрывает её. Полный выход — через зелёный значок M в области уведомлений."
-                                       Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            <WrapPanel x:Name="SystemActions" Margin="0,16,0,0">
+                                <Button x:Name="UpdatesButton" Content="Обновления"
+                                        Style="{StaticResource SystemActionButton}" Click="OpenUpdates"/>
+                                <Button x:Name="ImportSettingsButton" Content="Импорт настроек и плейлистов…"
+                                        Style="{StaticResource SystemActionButton}" Click="ImportLegacy"/>
+                            </WrapPanel>
                         </StackPanel>
                     </Border>
 
@@ -2861,7 +2919,7 @@
                                        FontFamily="Consolas"
                                        FontSize="14"
                                        FontWeight="SemiBold"
-                                       Foreground="#9DFFBD"/>
+                                       Foreground="#FFE4A6"/>
                             <StackPanel Orientation="Horizontal"
                                         Margin="0,10,0,0">
                                 <Button Width="34" Height="30"
@@ -2870,10 +2928,10 @@
                                         Tag="https://github.com/Gloynus/WallpaperMatrix"
                                         Style="{StaticResource ActionButton}"
                                         Click="ArchitectLinkButton_Click"
-                                        ToolTip="Открыть страницу Wallpaper Matrix на GitHub">
+                                        ToolTip="Открыть исходный проект Wallpaper Matrix на GitHub">
                                     <Viewbox Width="16" Height="16">
                                         <Canvas Width="16" Height="16">
-                                            <Path Fill="#9DFFBD"
+                                            <Path Fill="#FFE4A6"
                                                   Data="M8,0.2 C3.58,0.2 0,3.78 0,8.2 C0,11.74 2.29,14.73 5.47,15.79 C5.87,15.86 6.02,15.62 6.02,15.41 L6.01,13.92 C4,14.29 3.48,13.43 3.32,12.98 C3.23,12.75 2.84,12.04 2.5,11.85 C2.22,11.7 1.82,11.33 2.49,11.32 C3.12,11.31 3.57,11.9 3.72,12.14 C4.44,13.35 5.59,13.01 6.05,12.8 C6.12,12.28 6.33,11.93 6.56,11.73 C4.78,11.53 2.92,10.84 2.92,7.78 C2.92,6.91 3.23,6.19 3.74,5.63 C3.66,5.43 3.38,4.61 3.82,3.51 C3.82,3.51 4.49,3.3 6.02,4.33 C7.28,3.98 8.72,3.98 9.98,4.33 C11.51,3.29 12.18,3.51 12.18,3.51 C12.62,4.61 12.34,5.43 12.26,5.63 C12.77,6.19 13.08,6.9 13.08,7.78 C13.08,10.85 11.21,11.53 9.44,11.73 C9.73,11.98 9.98,12.46 9.98,13.21 L9.97,15.41 C9.97,15.62 10.12,15.87 10.52,15.79 C13.71,14.73 16,11.74 16,8.2 C16,3.78 12.42,0.2 8,0.2 Z"/>
                                         </Canvas>
                                     </Viewbox>
@@ -2888,7 +2946,7 @@
                                     <Viewbox Width="17" Height="17">
                                         <Canvas Width="16" Height="16">
                                             <Path Data="M1,3 L15,3 L15,13 L1,13 Z M1,4 L8,9 L15,4"
-                                                  Stroke="#9DFFBD"
+                                                  Stroke="#FFE4A6"
                                                   StrokeThickness="1.4"
                                                   StrokeLineJoin="Round"
                                                   Fill="Transparent"/>
@@ -2904,7 +2962,7 @@
                                     <Viewbox Width="17" Height="17">
                                         <Canvas Width="16" Height="16">
                                             <Path Data="M1,7 L15,1 L11,15 L7,10 L1,7 M7,10 L11,6"
-                                                  Stroke="#9DFFBD"
+                                                  Stroke="#FFE4A6"
                                                   StrokeThickness="1.45"
                                                   StrokeLineJoin="Round"
                                                   StrokeStartLineCap="Round"
@@ -2926,8 +2984,8 @@
                   Panel.ZIndex="30">
                 <Border Width="39"
                         HorizontalAlignment="Left"
-                        Background="#E6020806"
-                        BorderBrush="#164B2C"
+                        Background="#E606111D"
+                        BorderBrush="#25475B"
                         BorderThickness="0,1,1,1"
                         CornerRadius="0,5,5,0"/>
                 <StackPanel Margin="0,5">
@@ -2959,8 +3017,8 @@
                                   Style="{StaticResource SectionBookmarkButton}"
                                   Tag="AttackSection"
                                   Click="SectionBookmark_Click"
-                                  ToolTip="Атака системы">
-                        <TextBlock Text="АТАКА"
+                                  ToolTip="Снежная ночь">
+                        <TextBlock Text="НОЧЬ"
                                    Style="{StaticResource SectionBookmarkLabel}"/>
                     </ToggleButton>
                     <ToggleButton x:Name="SystemBookmark"
@@ -2974,7 +3032,7 @@
                 </StackPanel>
             </Grid>
 
-            <Border Grid.Row="2" Background="#06140C" BorderBrush="#164B2C" BorderThickness="0,1,0,0">
+            <Border Grid.Row="2" Background="#0C2432" BorderBrush="#25475B" BorderThickness="0,1,0,0">
                 <Grid Margin="20,8">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="22"/>
@@ -2982,7 +3040,7 @@
                     </Grid.RowDefinitions>
 
                     <TextBlock x:Name="StatusText" VerticalAlignment="Center"
-                               Foreground="#79A888" FontFamily="Consolas"
+                               Foreground="#92B2C1" FontFamily="Consolas"
                                FontSize="11" TextTrimming="CharacterEllipsis"/>
 
                     <Grid Grid.Row="1">

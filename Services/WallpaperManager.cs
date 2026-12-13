@@ -876,7 +876,22 @@ public sealed class WallpaperManager : IDisposable
             sequence.TargetHeight = height;
             ImageSourceFrame? source = null;
             PreparedImage? prepared = null;
-            if (databaseSettings.ImageMode && wallpaper is not null)
+            ImagePlaylist activePlaylist = databaseSettings.ActiveImagePlaylist();
+            if (databaseSettings.ImageMode && activePlaylist.Id == OperatorDefaults.ChristmasPlaylistId)
+            {
+                try
+                {
+                    source = sequence.Reload(activePlaylist.Entries);
+                    if (source is not null)
+                        prepared = _imagePreparation.Prepare(source, databaseSettings,
+                            width, height, CancellationToken.None);
+                }
+                catch (Exception exception)
+                {
+                    DiagnosticLog.Write("Не удалось открыть первую зимнюю сцену.", exception);
+                }
+            }
+            else if (databaseSettings.ImageMode && wallpaper is not null)
             {
                 try
                 {
@@ -903,11 +918,9 @@ public sealed class WallpaperManager : IDisposable
             }
 
             preparedImages[root] = prepared;
-            ImagePlaylist activePlaylist =
-                databaseSettings.ActiveImagePlaylist();
             DiagnosticLog.Write(
                 $"Нулевой образ базы подготовлен: root={root}; "
-                + $"file={Path.GetFileName(wallpaper) ?? "—"}; "
+                + $"file={Path.GetFileName(source?.Path) ?? "—"}; "
                 + $"ready={prepared is not null}; target={width}x{height}; "
                 + $"database={databaseSettings.ImageMode}; "
                 + $"playlist={activePlaylist.Name} ({activePlaylist.Id}).");
@@ -1470,7 +1483,7 @@ public sealed class WallpaperManager : IDisposable
             _attackOverlay = overlay;
             overlay.Start();
             SetRuntimeStatus(
-                "АТАКА СИСТЕМЫ // ИНТЕРФЕЙС ПЕРЕХВАЧЕН ПОТОКОМ",
+                "СНЕЖНАЯ НОЧЬ // ИНТЕРФЕЙС ПЕРЕХВАЧЕН ПОТОКОМ",
                 isError: false);
         }
         catch (Exception exception)

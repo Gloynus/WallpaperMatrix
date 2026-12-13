@@ -139,13 +139,14 @@ public sealed class PlaylistStore
                     profile => profile.MonitorId,
                     profile => profile.Settings.ActiveImagePlaylistId,
                     StringComparer.OrdinalIgnoreCase);
-            PlaylistCatalog.Replace(
-                settings,
-                MergeCatalogs(primaryRecords, legacyRecords));
+            List<ImagePlaylist> loaded = MergeCatalogs(primaryRecords, legacyRecords);
+            // Relocate bundled stencils when a portable directory moves.
+            ChristmasScenes.ResolvePortablePaths(loaded);
+            PlaylistCatalog.Replace(settings, loaded);
 
             settings.ActiveImagePlaylistId = ResolvePlaylistId(
                 settings.ImagePlaylists,
-                rootSelection,
+                settingsOwnPlaylistState ? rootSelection : null,
                 settings.OperatorPlaylistId,
                 settings.OperatorPlaylistName,
                 document.ActivePlaylistId);
@@ -178,7 +179,7 @@ public sealed class PlaylistStore
                     out string? currentSelection);
                 profile.Settings.ActiveImagePlaylistId = ResolvePlaylistId(
                     settings.ImagePlaylists,
-                    currentSelection,
+                    settingsOwnPlaylistState ? currentSelection : null,
                     profile.Settings.OperatorPlaylistId,
                     profile.Settings.OperatorPlaylistName,
                     legacyActiveId ?? settings.ActiveImagePlaylistId);

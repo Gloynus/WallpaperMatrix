@@ -403,6 +403,9 @@ internal static class MonitorSettingsComposer
         target.SpeedMin = source.SpeedMin;
         target.SpeedMax = source.SpeedMax;
         target.Density = source.Density;
+        target.Motif = source.Motif;
+        target.Snowfall = source.Snowfall;
+        target.SnowSettles = source.SnowSettles;
         target.FontSize = source.FontSize;
         target.GlyphStretch = source.GlyphStretch;
         target.GlyphWeight = source.GlyphWeight;

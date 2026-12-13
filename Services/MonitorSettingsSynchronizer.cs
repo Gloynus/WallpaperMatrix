@@ -45,6 +45,7 @@ internal static class MonitorSettingsSynchronizer
             ?? primary;
 
         MonitorSettingsComposer.CopyFlow(flowRoot.Settings, settings);
+        settings.ModeProfiles = new(flowRoot.Settings.ModeProfiles);
         MonitorSettingsComposer.CopyDatabase(
             databaseRoot.Settings,
             settings);

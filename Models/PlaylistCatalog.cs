@@ -2,8 +2,9 @@ namespace WallpaperMatrix.Models;
 
 /// <summary>
 /// Keeps image playlists as one application-wide catalog. Monitor profiles
-/// retain only their selected playlist, so isolated databases can choose
-/// independently without duplicating rows, paths, or availability state.
+/// retain only operator-owned selection and presentation overrides, so
+/// isolated databases can differ without duplicating rows, paths, or
+/// availability state.
 /// </summary>
 internal static class PlaylistCatalog
 {
@@ -28,10 +29,12 @@ internal static class PlaylistCatalog
         if (settings.ImagePlaylists.Count == 0)
             settings.ImagePlaylists.Add(new ImagePlaylist());
 
-        Synchronize(settings);
+        Synchronize(settings, prunePresentations: true);
     }
 
-    public static void Synchronize(AppSettings settings)
+    public static void Synchronize(
+        AppSettings settings,
+        bool prunePresentations = false)
     {
         ArgumentNullException.ThrowIfNull(settings);
 
@@ -46,7 +49,8 @@ internal static class PlaylistCatalog
                 StringComparer.OrdinalIgnoreCase);
         if (!playlistsById.ContainsKey(settings.ActiveImagePlaylistId))
             settings.ActiveImagePlaylistId = catalog[0].Id;
-        PrunePresentations(settings, playlistsById);
+        if (prunePresentations)
+            PrunePresentations(settings, playlistsById);
         settings.MonitorProfiles ??= [];
         foreach (MonitorProfile profile in settings.MonitorProfiles.Where(
                      profile => profile is not null))
@@ -57,7 +61,8 @@ internal static class PlaylistCatalog
             monitorSettings.ImagePlaylists = catalog
                 .Select(playlist => playlist.Copy())
                 .ToList();
-            PrunePresentations(monitorSettings, playlistsById);
+            if (prunePresentations)
+                PrunePresentations(monitorSettings, playlistsById);
             if (!catalog.Any(playlist => string.Equals(
                     playlist.Id,
                     monitorSettings.ActiveImagePlaylistId,
@@ -74,9 +79,7 @@ internal static class PlaylistCatalog
         IReadOnlyDictionary<string, ImagePlaylist> playlistsById)
     {
         settings.PlaylistPresentations.RemoveAll(presentation =>
-            !playlistsById.TryGetValue(
-                presentation.PlaylistId,
-                out ImagePlaylist? playlist)
-            || presentation.Placement.Equivalent(playlist.Placement));
+            !playlistsById.ContainsKey(presentation.PlaylistId)
+            || presentation.Placement.Equivalent(new ImagePlacement()));
     }
 }

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using WallpaperMatrix.Models;
 
 namespace WallpaperMatrix.Views;
@@ -11,9 +12,10 @@ namespace WallpaperMatrix.Views;
 /// </summary>
 internal sealed class TerminalPreview : FrameworkElement
 {
-    private const string Glyphs =
-        "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾊﾋﾌﾍﾎ";
+    private int _motif;
+    private static readonly string Glyphs = Rendering.MatrixGlyphSet.Glyphs;
 
+    private bool _snowfall;
     private string _fontFamily = "MS Gothic";
     private double _fontSize = 30;
     private double _stretch;
@@ -24,6 +26,7 @@ internal sealed class TerminalPreview : FrameworkElement
     private double _backgroundBrightness = 0.03;
 
     public void SetParameters(
+        bool snowfall, int motif,
         string fontFamily,
         double fontSize,
         double stretch,
@@ -33,6 +36,8 @@ internal sealed class TerminalPreview : FrameworkElement
         double backgroundHue,
         double backgroundBrightness)
     {
+        _snowfall = snowfall;
+        _motif = motif;
         _fontFamily = string.IsNullOrWhiteSpace(fontFamily)
             ? "MS Gothic"
             : fontFamily;
@@ -81,12 +86,22 @@ internal sealed class TerminalPreview : FrameworkElement
         int columns = Math.Max(1, (int)Math.Ceiling(bounds.Width / columnWidth));
         int rows = Math.Max(1, (int)Math.Ceiling(bounds.Height / rowHeight));
 
+        if (_snowfall)
+        {
+            DrawSnow(drawingContext, bounds, columnWidth, rowHeight, signal);
+            return;
+        }
+
         if (_fontSize <= 1.5)
         {
             DrawDots(drawingContext, signal, columns, rows, columnWidth, rowHeight);
             return;
         }
 
+        Rendering.GlyphAtlasData? atlas = _fontFamily == OperatorDefaults.OrnamentFont
+            ? Rendering.OrnamentAtlas.Build(new AppSettings { Motif = _motif, GlyphWeight = _weight },
+                (int)Math.Round(columnWidth), Math.Max(1, (int)Math.Round(rowHeight)))
+            : null;
         Typeface typeface = CreateTypeface();
         double pixelsPerDip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         drawingContext.PushClip(new RectangleGeometry(bounds));
@@ -107,8 +122,31 @@ internal sealed class TerminalPreview : FrameworkElement
                 SignalRgb glyphColor = distance == 0
                     ? Mix(signal, new SignalRgb(1, 1, 1), 0.76)
                     : signal;
-                char glyph = Glyphs[
-                    PositiveHash(column * 131 + row * 47, 73) % Glyphs.Length];
+                int hash = PositiveHash(column * 131 + row * 47, 73);
+                int slot = hash % (atlas?.GlyphCount ?? Glyphs.Length);
+                if (distance == 0 || hash % 11 < 3)
+                    glyphColor = new SignalRgb(1, 0.73, 0.35);
+                else if (hash % 11 == 3)
+                    glyphColor = new SignalRgb(1, 0.13, 0.18);
+                if (atlas is not null)
+                {
+                    int w = atlas.CellWidth, h = atlas.CellHeight;
+                    byte[] pixels = new byte[w*h*4];
+                    for (int iy = 0; iy < h; iy++)
+                    for (int ix = 0; ix < w; ix++)
+                    {
+                        int offset = (iy*w + ix)*4;
+                        pixels[offset] = Channel(glyphColor.Blue);
+                        pixels[offset+1] = Channel(glyphColor.Green);
+                        pixels[offset+2] = Channel(glyphColor.Red);
+                        pixels[offset+3] = (byte)(alpha * atlas.Pixels[iy*atlas.Width + slot*w + ix] / 255);
+                    }
+                    var tile = BitmapSource.Create(w,h,96,96,PixelFormats.Bgra32,null,pixels,w*4);
+                    drawingContext.DrawImage(tile, new Rect(column * columnWidth,
+                        row * rowHeight, columnWidth, rowHeight));
+                    continue;
+                }
+                char glyph = Glyphs[slot];
                 FormattedText text = new(
                     glyph.ToString(),
                     CultureInfo.InvariantCulture,
@@ -127,6 +165,33 @@ internal sealed class TerminalPreview : FrameworkElement
             }
         }
         drawingContext.Pop();
+    }
+
+    private void DrawSnow(DrawingContext dc, Rect bounds, double width, double height, SignalRgb signal)
+    {
+        var atlas = Rendering.OrnamentAtlas.Build(new AppSettings { Snowfall = true, Motif = _motif, GlyphWeight = _weight }, 48, 48);
+        var random = new Random(1212);
+        dc.PushClip(new RectangleGeometry(bounds));
+        int count = Math.Clamp((int)(bounds.Width * bounds.Height / (width * height * 6)), 15, 150);
+        for (int i = 0; i < count; i++)
+        {
+            int glyph = random.Next(atlas.GlyphCount);
+            double size = 0.35 + random.NextDouble() * 1.65;
+            byte[] pixels = new byte[48 * 48 * 4];
+            for (int y = 0; y < 48; y++)
+            for (int x = 0; x < 48; x++)
+            {
+                int offset = (y*48+x)*4;
+                pixels[offset] = Channel(signal.Blue);
+                pixels[offset+1] = Channel(signal.Green);
+                pixels[offset+2] = Channel(signal.Red);
+                pixels[offset+3] = (byte)(atlas.Pixels[y*atlas.Width + glyph*48 + x] * size * 0.5);
+            }
+            var tile = BitmapSource.Create(48,48,96,96,PixelFormats.Bgra32,null,pixels,192);
+            dc.DrawImage(tile, new Rect(random.NextDouble()*bounds.Width - width*size/2,
+                random.NextDouble()*bounds.Height - height*size/2, width*size, height*size));
+        }
+        dc.Pop();
     }
 
     private void DrawDots(

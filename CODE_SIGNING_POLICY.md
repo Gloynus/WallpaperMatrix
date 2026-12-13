@@ -1,4 +1,6 @@
-# Release and code-signing policy
+# Upstream release and code-signing policy
+
+Wallpaper Matrix is a local, unsigned adaptation. The following policy refers to the original Wallpaper Matrix project.
 
 ## Official source
 

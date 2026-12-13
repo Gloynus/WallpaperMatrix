@@ -2,7 +2,8 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net9.0-windows</TargetFramework>
+    <DefaultItemExcludes>$(DefaultItemExcludes);artifacts/**;release/**;OperatorData/**</DefaultItemExcludes>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
@@ -14,17 +15,17 @@
     <AssemblyTitle>Wallpaper Matrix</AssemblyTitle>
     <RootNamespace>WallpaperMatrix</RootNamespace>
     <Product>Wallpaper Matrix</Product>
-    <Description>Animated Matrix-style desktop wallpaper for Windows 10 and 11.</Description>
+    <Description>Живые обои для Windows. Цифровой дождь, гирлянды и снегопад.</Description>
     <Company>Gloynus Aleos</Company>
     <Authors>Gloynus Aleos</Authors>
     <Copyright>Copyright © 2026 Gloynus Aleos</Copyright>
     <RepositoryUrl>https://github.com/Gloynus/WallpaperMatrix</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
-    <Version>3.10.10</Version>
-    <AssemblyVersion>3.10.10.0</AssemblyVersion>
-    <FileVersion>3.10.10.0</FileVersion>
-    <InformationalVersion>3.10.10</InformationalVersion>
+    <Version>4.0.3</Version>
+    <AssemblyVersion>4.0.3.0</AssemblyVersion>
+    <FileVersion>4.0.3.0</FileVersion>
+    <InformationalVersion>4.0.3</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <ApplicationManifest>app.manifest</ApplicationManifest>

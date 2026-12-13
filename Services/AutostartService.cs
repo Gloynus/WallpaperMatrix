@@ -21,6 +21,9 @@ public static class AutostartService
         string? registeredCommand =
             key.GetValue(ValueName) as string;
 
+        // An inactive portable copy must not remove another version's entry.
+        if (!enabled && !string.IsNullOrEmpty(registeredCommand)
+            && !CommandBelongsTo(registeredCommand, executable)) return;
         if (enabled)
         {
             bool hasOwner =

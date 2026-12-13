@@ -12,6 +12,11 @@ internal static class AppSettingsComparer
         Near(left.SpeedMin, right.SpeedMin)
         && Near(left.SpeedMax, right.SpeedMax)
         && Near(left.Density, right.Density)
+        && left.Snowfall == right.Snowfall
+        && left.Motif == right.Motif
+        && left.ModeProfiles.Count == right.ModeProfiles.Count
+        && left.ModeProfiles.All(p => right.ModeProfiles.GetValueOrDefault(p.Key) == p.Value)
+        && left.SnowSettles == right.SnowSettles
         && Near(left.FontSize, right.FontSize)
         && Near(left.GlyphStretch, right.GlyphStretch)
         && Near(left.GlyphWeight, right.GlyphWeight)
@@ -127,8 +132,6 @@ internal static class AppSettingsComparer
         AppSettings comparablePreset = preset.Copy();
         comparableSettings.ImagePlaylists = [];
         comparablePreset.ImagePlaylists = [];
-        comparableSettings.PlaylistPresentations = [];
-        comparablePreset.PlaylistPresentations = [];
         comparableSettings.ActivePresetId = "";
         comparablePreset.ActivePresetId = "";
         ClearMonitorPlaylists(comparableSettings);
@@ -266,7 +269,6 @@ internal static class AppSettingsComparer
         foreach (MonitorProfile profile in settings.MonitorProfiles)
         {
             profile.Settings.ImagePlaylists = [];
-            profile.Settings.PlaylistPresentations = [];
         }
     }
 

@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using WallpaperMatrix.Models;
 using WallpaperMatrix.Services;
 using DrawingRectangle = System.Drawing.Rectangle;
@@ -12,6 +13,7 @@ internal static class MonitorTopologyValidation
     {
         ValidateImagePlacement();
         ValidateFirstRunPlaylistPersistence();
+        ValidateOperatorPresetPlacementPersistence();
         ValidateLiveSettingsPreviewRoundTrip();
 
         MonitorDescriptor primary = new(
@@ -635,6 +637,91 @@ internal static class MonitorTopologyValidation
                 scaleX,
                 scaleY) - 4.0) < 0.0001,
             "Заполнение обеих осей не покрывает область потока.");
+
+        AppSettings operatorSettings = OperatorDefaults.Create();
+        ImagePlaylist playlist = operatorSettings.ImagePlaylists[0];
+        playlist.Placement = new ImagePlacement
+        {
+            FillHorizontal = false,
+            FillVertical = true
+        };
+        operatorSettings.PlaylistPresentations = [];
+        Require(
+            operatorSettings.ResolveImagePlacement(playlist.Id)
+                .Equivalent(new ImagePlacement()),
+            "Размещение плейлиста используется без настройки Оператора.");
+    }
+
+    private static void ValidateOperatorPresetPlacementPersistence()
+    {
+        MonitorDescriptor primary = new(
+            "PRESET-PRIMARY",
+            @"\\.\DISPLAY1",
+            "PRIMARY",
+            1,
+            new DrawingRectangle(0, 0, 1920, 1080),
+            true);
+        MonitorDescriptor secondary = new(
+            "PRESET-SECONDARY",
+            @"\\.\DISPLAY2",
+            "SECONDARY",
+            2,
+            new DrawingRectangle(1920, 0, 1080, 1920),
+            false);
+        MonitorDescriptor[] monitors = [primary, secondary];
+        AppSettings source = OperatorDefaults.Create();
+        MonitorTopology.EnsureProfiles(source, monitors);
+        string playlistId = source.ImagePlaylists[0].Id;
+        MonitorProfile secondaryProfile = MonitorTopology.Find(
+            source.MonitorProfiles,
+            secondary.Id)!;
+        secondaryProfile.Settings.SetImagePlacement(
+            playlistId,
+            new ImagePlacement
+            {
+                FillHorizontal = false,
+                FillVertical = true
+            });
+
+        JsonObject serialized = SettingsFileCodec.ToPresetSettingsObject(source);
+        AppSettings restored = SettingsFileCodec.DeserializeSettings(serialized);
+        restored.Normalize();
+        PlaylistCatalog.Replace(restored, source.ImagePlaylists);
+        MonitorProfile restoredSecondary = MonitorTopology.Find(
+            restored.MonitorProfiles,
+            secondary.Id)!;
+        Require(
+            restoredSecondary.Settings.PlaylistPresentations.Any(
+                presentation =>
+                    string.Equals(
+                        presentation.PlaylistId,
+                        playlistId,
+                        StringComparison.OrdinalIgnoreCase)
+                    && presentation.Placement.FillVertical
+                    && !presentation.Placement.FillHorizontal),
+            "Операторский пресет потерял раздельное заполнение монитора.");
+
+        AppSettings current = source.Copy();
+        OperatorPlaylistBinding.Apply(restored, current);
+        Require(
+            restoredSecondary.Settings.ResolveImagePlacement(playlistId)
+                .Equivalent(new ImagePlacement
+                {
+                    FillHorizontal = false,
+                    FillVertical = true
+                }),
+            "Переключение оператора заменило сохранённое заполнение монитора.");
+
+        AppSettings operatorWithoutPlacement = source.Copy();
+        MonitorProfile operatorSecondary = MonitorTopology.Find(
+            operatorWithoutPlacement.MonitorProfiles,
+            secondary.Id)!;
+        operatorSecondary.Settings.PlaylistPresentations = [];
+        OperatorPlaylistBinding.Apply(operatorWithoutPlacement, current);
+        Require(
+            operatorSecondary.Settings.ResolveImagePlacement(playlistId)
+                .Equivalent(new ImagePlacement()),
+            "Оператор без настройки заполнения унаследовал её из текущего состояния.");
     }
 
     private static void ValidateIndependentPlaylistPresentation(

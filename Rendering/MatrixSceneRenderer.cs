@@ -9,7 +9,7 @@ namespace WallpaperMatrix.Rendering;
 /// Advances the Matrix simulation and publishes compact glyph instances.
 /// It performs no per-frame GDI drawing and creates no full-screen bitmap.
 /// </summary>
-internal sealed class MatrixSceneRenderer : IDisposable
+internal sealed partial class MatrixSceneRenderer : IDisposable
 {
     private const int PaletteLevels = SignalModel.MaximumLevel;
     private const int MaximumGridCells = 1_000_000;
@@ -135,7 +135,14 @@ internal sealed class MatrixSceneRenderer : IDisposable
             settings.FontFamily,
             _settings.FontFamily,
             StringComparison.Ordinal);
-        bool atlasChanged = gridGeometryChanged
+        bool modeChanged = settings.VisualMode != _settings.VisualMode
+            || settings.SnowSettles != _settings.SnowSettles;
+        if (_settings.Snowfall && _settings.ImageMode && !settings.ImageMode)
+        {
+            ReleasePattern();
+            Array.Clear(_imageHoldSeconds);
+        }
+        bool atlasChanged = gridGeometryChanged || modeChanged || settings.Motif != _settings.Motif
             || fontFamilyChanged
             || Math.Abs(settings.GlyphWeight - _settings.GlyphWeight) > 0.001
             || Math.Abs(settings.HeadWeight - _settings.HeadWeight) > 0.01;
@@ -189,6 +196,19 @@ internal sealed class MatrixSceneRenderer : IDisposable
             RebuildCurveLookups();
         if (gridChanged)
             RebuildGrid();
+        if (modeChanged)
+        {
+            _loose.Clear();
+            ResetSnow();
+            if (_flowSource is not null) AlignObservedFlow(_flowSource);
+            for (int i = 0; i < _trailOccupied.Length; i++)
+                ClearTrailCell(i);
+            foreach (var column in _streamsByColumn)
+                column.Clear();
+            Array.Clear(_rainLevels);
+            Array.Clear(_rainCovered);
+            spawnCadenceChanged = true;
+        }
         if (atlasChanged)
             RebuildAtlas();
         if (maskChanged)
@@ -210,6 +230,8 @@ internal sealed class MatrixSceneRenderer : IDisposable
         PreparedImage? image,
         MatrixImageProjection projection)
     {
+        if (_settings.Snowfall && ReferenceEquals(_image, image) && _imageProjection == projection)
+            return;
         _image = image;
         _imageProjection = projection;
         _maskDirty = true;
@@ -219,7 +241,10 @@ internal sealed class MatrixSceneRenderer : IDisposable
     {
         _image = image;
         _maskDirty = true;
-        ClearImageOverlay();
+        if (_settings.Snowfall)
+            ReleasePattern();
+        else
+            ClearImageOverlay();
     }
 
     public bool RenderIfDue(bool paused) =>
@@ -233,6 +258,7 @@ internal sealed class MatrixSceneRenderer : IDisposable
             return;
 
         _flowSource = source;
+        if (_settings.Snowfall) ResetSnow();
         if (source is null)
         {
             Array.Clear(_observedTrailGenerations);
@@ -282,6 +308,8 @@ internal sealed class MatrixSceneRenderer : IDisposable
         System.Drawing.Rectangle sourceCanvas,
         System.Drawing.Rectangle targetCanvas)
     {
+        if (source._settings.Snowfall || _settings.Snowfall)
+            return; // A resampled grid cannot prove a crystal passed through it.
         GridSnapshot? snapshot = source.CaptureGridSnapshot();
         if (snapshot is null)
             return;
@@ -326,12 +354,17 @@ internal sealed class MatrixSceneRenderer : IDisposable
         if (_settings.ImageMode && _image is not null)
             EnsureImageMask();
         long maskFinishedAt = Stopwatch.GetTimestamp();
-        FadeImageCells(dt);
+        if (!_settings.Snowfall && _settings.SnowSettles)
+            AdvanceLetters(dt);
+        else if (!_settings.Snowfall)
+            FadeImageCells(dt);
         long fadeFinishedAt = Stopwatch.GetTimestamp();
-        if (_flowSource is null)
-            AdvanceStreams(dt);
-        else
+        if (_settings.Snowfall)
+            AdvanceSnow(dt);
+        else if (_flowSource is not null)
             SynchronizeFlowDeposits(_flowSource);
+        else
+            AdvanceStreams(dt);
         long streamsFinishedAt = Stopwatch.GetTimestamp();
         BuildRainCells();
         long cellsFinishedAt = Stopwatch.GetTimestamp();
@@ -393,6 +426,7 @@ internal sealed class MatrixSceneRenderer : IDisposable
 
     private void BuildRainCells()
     {
+        if (_settings.Snowfall) return;
         MatrixSceneRenderer flow = _flowSource ?? this;
         Array.Clear(_nextRainLevels);
         Array.Clear(_nextRainStyles);
@@ -492,7 +526,7 @@ internal sealed class MatrixSceneRenderer : IDisposable
         {
             int row = index / _columns;
             int column = index - row * _columns;
-            int rainLevel = _rainLevels[index];
+            int rainLevel = _settings.Snowfall ? 0 : _rainLevels[index];
             if (rainLevel > 0)
             {
                 AddInstance(
@@ -508,8 +542,16 @@ internal sealed class MatrixSceneRenderer : IDisposable
                 continue;
             }
 
-            if (_rainCovered[index] || _imageLevels[index] <= 0)
+            if ((!_settings.Snowfall && _rainCovered[index]) || _imageLevels[index] <= 0)
                 continue;
+            if (_settings.Snowfall)
+            {
+                var hit = _frost[index];
+                if (hit.Pose.Style == 2)
+                    _instances[count++] = Frost(hit.Pose, _imageLevels[index] / PaletteLevels,
+                        Math.Max(0, _simulationTime - hit.Time), hit.Duration, _settings.HeadGlow);
+                continue;
+            }
             AddInstance(
                 ref count,
                 column,
@@ -521,6 +563,11 @@ internal sealed class MatrixSceneRenderer : IDisposable
                 glow: 0,
                 streamId: _imageStreamIds[index]);
         }
+
+        if (_settings.Snowfall)
+            PublishSnow(ref count);
+        else if (_settings.SnowSettles)
+            PublishLetters(ref count);
 
         SignalRgb signal = SignalColorModel.ToRgb(
             _settings.SignalHue,
@@ -539,7 +586,8 @@ internal sealed class MatrixSceneRenderer : IDisposable
             signal.Blue,
             background.Red,
             background.Green,
-            background.Blue);
+            background.Blue,
+            flow._simulationTime, _settings.Snowfall, _settings.VisualMode == 0);
         lock (_scene.SyncRoot)
         {
             _scene.Publish(
@@ -637,7 +685,7 @@ internal sealed class MatrixSceneRenderer : IDisposable
 
         int index = row * _columns + column;
         bool imageInfluence = HasImageInfluenceAt(index);
-        if (imageInfluence)
+        if (imageInfluence && (!_settings.SnowSettles || _imageLevels[index] == 0))
         {
             ReplaceImageCell(
                 column,
@@ -679,7 +727,9 @@ internal sealed class MatrixSceneRenderer : IDisposable
             : 0.0f;
         _trailGlyphs[index] = (ushort)(
             Hash(noise, (uint)(row / 3), stream.Seed)
-            % MatrixGlyphSet.GlyphStrings.Length);
+            % (_settings.VisualMode == 0 ? MatrixGlyphSet.GlyphStrings.Length : 24));
+        if (_settings.SnowSettles && _imageStreamIds[index] == stream.Id)
+            _imageGlyphs[index] = _trailGlyphs[index];
         _trailStreamIds[index] = stream.Id;
         _trailRevealSeeds[index] = stream.Seed;
         _trailGenerations[index]++;
@@ -707,12 +757,14 @@ internal sealed class MatrixSceneRenderer : IDisposable
             bool imageInfluence = HasImageInfluenceAt(index);
             if (imageInfluence)
             {
+                if (_settings.SnowSettles && _imageLevels[index] > 0) continue;
                 ReplaceImageCell(
                     column,
                     row,
                     revealSeed,
                     source._trailMemoryFadeSeconds[index],
                     source._trailStreamIds[index]);
+                if (_settings.SnowSettles) _imageGlyphs[index] = source._trailGlyphs[index];
             }
             else
             {
@@ -803,6 +855,11 @@ internal sealed class MatrixSceneRenderer : IDisposable
             _imageGlyphDensities,
             _columns,
             _rows);
+        StoreImageCell(index, reveal);
+    }
+
+    private void StoreImageCell(int index, ImageCellReveal reveal)
+    {
         _imageLevels[index] = reveal.Level;
         _imageInitialLevels[index] = reveal.Level;
         _imageHoldSeconds[index] = reveal.HoldSeconds;
@@ -825,6 +882,9 @@ internal sealed class MatrixSceneRenderer : IDisposable
         int columns,
         int rows)
     {
+        // A settled crystal keeps its shape when another flake crosses it.
+        if (settings.Snowfall)
+            revealSeed = Hash((uint)column, (uint)row, sourceToneByte);
         double sourceTone = sourceToneByte / 255.0;
         double tone = ShapeImageTone(
             sourceTone,
@@ -896,12 +956,12 @@ internal sealed class MatrixSceneRenderer : IDisposable
         uint choice = Hash(cellHash, revealSeed, 0x91E10DA5u);
         double matchRoll = UnitHash(Hash(choice, 0xA341316Cu, 0xC8013EA4u));
         if (glyphMatch <= 0 || matchRoll >= glyphMatch)
-            return (int)(choice % MatrixGlyphSet.GlyphStrings.Length);
+            return (int)(choice % Math.Max(1, imageGlyphDensities[weightTier].Length));
 
         GlyphDensity[] densities =
             imageGlyphDensities[Math.Clamp(weightTier, 0, 2)];
         if (densities.Length == 0)
-            return (int)(choice % MatrixGlyphSet.GlyphStrings.Length);
+            return (int)(choice % Math.Max(1, imageGlyphDensities[weightTier].Length));
 
         int low = 0;
         int high = densities.Length - 1;
@@ -1032,7 +1092,9 @@ internal sealed class MatrixSceneRenderer : IDisposable
             _streamsByColumn[column] = [];
             _spawners[column] = new ColumnSpawner();
         }
-        if (snapshot is null)
+        if (_settings.Snowfall)
+            ResetSnow();
+        else if (snapshot is null)
             SeedFreshGrid();
         else
             RestoreGridSnapshot(snapshot);
@@ -1091,7 +1153,7 @@ internal sealed class MatrixSceneRenderer : IDisposable
         _nextStreamId = 0;
         for (int column = 0; column < _columns; column++)
         {
-            if (_seedFreshStreams
+            if (!_settings.Snowfall && !_settings.SnowSettles && _seedFreshStreams
                 && _random.NextDouble() <= _settings.Density)
             {
                 SpawnStream(column, firstRun: true);
@@ -1741,6 +1803,12 @@ internal sealed class MatrixSceneRenderer : IDisposable
             return;
 
         _maskDirty = false;
+        if (!_settings.Snowfall && _settings.SnowSettles && _imageMask is not null)
+            Array.Clear(_imageHoldSeconds);
+        if (_settings.Snowfall)
+        {
+            ReleasePattern();
+        }
         _imageMask = null;
         _imageInfluenceMask = null;
         if (_image is null || _columns <= 0 || _rows <= 0)
@@ -2106,11 +2174,22 @@ internal sealed class MatrixSceneRenderer : IDisposable
             _sourceBounds = sourceBounds;
             _minimumStreamId = minimumStreamId;
             RebuildRegion();
+            if (_settings.Snowfall)
+            {
+                EnsureImageMask();
+                _source._snowWindows.Add(this);
+                // Vacate cells held by the previous picture behind the windows.
+                foreach (var (index, flake) in _source._held)
+                    if (flake.Window is null && TryWindowTone(index, out _))
+                        flake.ReleaseAt = _source._simulationTime;
+            }
             UpdateAndPublish(dt: 0);
         }
 
         public void UpdateSettings(AppSettings settings)
         {
+            if (settings.Snowfall != _settings.Snowfall || settings.SnowSettles != _settings.SnowSettles)
+                RebuildRegion();
             bool maskChanged = !settings.ActiveImagePlacement().Equivalent(
                 _settings.ActiveImagePlacement());
             _settings = settings.Copy();
@@ -2122,6 +2201,7 @@ internal sealed class MatrixSceneRenderer : IDisposable
             PreparedImage? image,
             MatrixImageProjection projection)
         {
+            EndCapture();
             _image = image;
             _projection = projection;
             _maskDirty = true;
@@ -2252,8 +2332,57 @@ internal sealed class MatrixSceneRenderer : IDisposable
             }
         }
 
+        internal bool Accepts(long id) => id > _minimumStreamId;
+
+        internal bool TryWindowTone(int index, out byte tone)
+        {
+            tone = 0;
+            if (_sourceColumns != _source._columns || _sourceRows != _source._rows) return false;
+            int x = index % _sourceColumns - _columnStart;
+            int y = index / _sourceColumns - _rowStart;
+            if ((uint)x >= (uint)_columnCount || (uint)y >= (uint)_rowCount) return false;
+            int local = y * _columnCount + x;
+            if (!HasImageInfluence(_settings.ImageMode, _imageMask, _imageInfluenceMask,
+                    local, _columnCount * _rowCount)) return false;
+            tone = _imageMask![local];
+            return true;
+        }
+
+        private void EndCapture()
+        {
+            if (_source._snowWindows.Remove(this))
+                _source.ReleasePattern(this);
+        }
+
+        private void PublishWindowSnow()
+        {
+            // The simulation thread already published this viewport's particles.
+            // Reuse their exact poses so crossing a window edge cannot fork a flake.
+            var live = _source._scene;
+            int count = 0;
+            if (_source._snowWindows.Contains(this))
+            {
+                if (_instances.Length < live.InstanceCount)
+                    Array.Resize(ref _instances, live.InstanceCount + 64);
+                foreach (var pose in live.Instances.AsSpan(0, live.InstanceCount))
+                    if (pose.StreamId > _minimumStreamId)
+                        _instances[count++] = pose;
+            }
+            lock (_scene.SyncRoot)
+                _scene.Publish(_instances, count,
+                    live.AtlasVersion == _publishedAtlasVersion ? null : live.Atlas,
+                    live.Parameters with { SkipSnowForeground = !_source._snowWindows.Contains(this) },
+                    live.LatestStreamId);
+            _publishedAtlasVersion = live.AtlasVersion;
+        }
+
         private void UpdateAndPublish(double dt)
         {
+            if (_source._settings.Snowfall)
+            {
+                PublishWindowSnow();
+                return;
+            }
             int count = 0;
             for (int localRow = 0; localRow < _rowCount; localRow++)
             {
@@ -2452,7 +2581,8 @@ internal sealed class MatrixSceneRenderer : IDisposable
                 signal.Blue,
                 background.Red,
                 background.Green,
-                background.Blue);
+                background.Blue,
+                _source._simulationTime, _source._settings.Snowfall, _source._settings.VisualMode == 0);
             long atlasVersion = _source._scene.AtlasVersion;
             GlyphAtlasData? atlas = atlasVersion == _publishedAtlasVersion
                 ? null
@@ -2497,6 +2627,7 @@ internal sealed class MatrixSceneRenderer : IDisposable
         {
             if (_disposed)
                 return;
+            EndCapture();
             _disposed = true;
             _image = null;
             _imageMask = null;

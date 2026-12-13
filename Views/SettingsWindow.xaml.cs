@@ -11,6 +11,8 @@ using System.Windows.Shapes;
 using System.Windows.Threading;
 using WallpaperMatrix.Models;
 using WallpaperMatrix.Services;
+using MenuItem = System.Windows.Controls.MenuItem;
+using ContextMenu = System.Windows.Controls.ContextMenu;
 using ComboBox = System.Windows.Controls.ComboBox;
 using FontFamily = System.Windows.Media.FontFamily;
 using HorizontalAlignment = System.Windows.HorizontalAlignment;
@@ -157,7 +159,7 @@ public partial class SettingsWindow : Window
         InitializeComponent();
         Title = $"{AppVersion.DisplayName} — Operator Console";
         VersionText.Text =
-            $"OPERATOR CONSOLE // SIGNAL MODEL {AppVersion.Current}";
+            $"OPERATOR CONSOLE  /  V {AppVersion.Current}";
         _previewTimer = new DispatcherTimer(DispatcherPriority.Background)
         {
             Interval = TimeSpan.FromMilliseconds(280)
@@ -355,7 +357,13 @@ public partial class SettingsWindow : Window
             AttackTransitionSecondsSlider.Minimum,
             AttackTransitionSecondsSlider.Maximum);
         UpdateCollapsibleSections();
-        EnsureFontOption(displaySettings.FontFamily);
+        _loadedMode = displaySettings.VisualMode;
+        VisualSelector.SelectedIndex = _loadedMode;
+        MotifCombo.SelectedIndex = Math.Clamp(displaySettings.Motif, 0, 2);
+        UpdateModeLabels();
+        SnowBrush.IsChecked = !displaySettings.SnowSettles;
+        SnowSettles.IsChecked = displaySettings.SnowSettles;
+        if (displaySettings.VisualMode == 0) EnsureFontOption(displaySettings.FontFamily);
         SelectByTag(FontCombo, displaySettings.FontFamily);
         SelectByTag(ImagePreparationModeCombo, displaySettings.ImagePreparationMode);
         SelectByTag(ImageStructureModeCombo, displaySettings.ImageStructureMode);
@@ -395,7 +403,7 @@ public partial class SettingsWindow : Window
             return;
         PauseWallpaperButton.Content = paused ? "▶" : "■";
         PauseWallpaperButton.ToolTip = paused
-            ? "Возобновить вывод кода"
+            ? "Возобновить поток"
             : "Остановить вывод и показать обычные обои Windows";
     }
 
@@ -556,7 +564,7 @@ public partial class SettingsWindow : Window
             : "ПАРАМЕТРЫ ПРИНЯТЫ // ПОТОК СИНХРОНИЗИРОВАН";
     }
 
-    private AppSettings ReadSettingsFromControls()
+    internal AppSettings ReadSettingsFromControls()
     {
         AppSettings updated = _draftSettings.Copy();
         MonitorTopology.EnsureProfiles(updated, _monitors);
@@ -637,7 +645,10 @@ public partial class SettingsWindow : Window
             virtualProfile is not null
             && virtualProfile.FlowMode != MonitorLinkMode.Disabled;
         updated.ActivePresetId = _selectedPresetId;
-        display.FontFamily = SelectedTag(FontCombo, "MS Gothic");
+        display.Snowfall = _loadedMode == 2;
+        display.Motif = Math.Max(0, MotifCombo.SelectedIndex);
+        display.SnowSettles = display.Snowfall || SnowSettles.IsChecked == true;
+        display.FontFamily = _loadedMode == 0 ? SelectedTag(FontCombo, "MS Gothic") : OperatorDefaults.OrnamentFont;
         updated.FramesPerSecond = int.TryParse(SelectedTag(FpsCombo, "24"), out int fps) ? fps : 24;
         display.Normalize(includeMonitorProfiles: false);
         SynchronizeLegacySettings(updated);
@@ -880,7 +891,7 @@ public partial class SettingsWindow : Window
                 TextAlignment = TextAlignment.Center,
                 FontFamily = new FontFamily("Consolas"),
                 FontSize = 10,
-                Foreground = BrushFromRgb(0x83, 0xFF, 0xAA)
+                Foreground = BrushFromRgb(0x8B, 0xEB, 0xD7)
             });
             resolution.Children.Add(
                 _virtualMonitorHeightCombo);
@@ -897,7 +908,7 @@ public partial class SettingsWindow : Window
                 HorizontalAlignment = HorizontalAlignment.Center,
                 FontFamily = new FontFamily("Consolas"),
                 FontSize = detailFontSize,
-                Foreground = BrushFromRgb(0x83, 0xFF, 0xAA)
+                Foreground = BrushFromRgb(0x8B, 0xEB, 0xD7)
             });
             identity.Children.Add(new TextBlock
             {
@@ -911,7 +922,7 @@ public partial class SettingsWindow : Window
                 TextTrimming = TextTrimming.CharacterEllipsis,
                 FontFamily = new FontFamily("Consolas"),
                 FontSize = nameFontSize,
-                Foreground = BrushFromRgb(0x55, 0xB9, 0x78)
+                Foreground = BrushFromRgb(0x87, 0xC9, 0xC1)
             });
         }
         screen.Children.Add(identity);
@@ -926,8 +937,8 @@ public partial class SettingsWindow : Window
                 Margin = new Thickness(0, 3, 0, 0),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Top,
-                Background = BrushFromRgb(0x05, 0x24, 0x16),
-                BorderBrush = BrushFromRgb(0x16, 0x71, 0x3D),
+                Background = BrushFromRgb(0x0E, 0x2B, 0x3F),
+                BorderBrush = BrushFromRgb(0x30, 0x7A, 0x81),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(3),
                 Cursor = WpfCursors.SizeAll,
@@ -939,7 +950,7 @@ public partial class SettingsWindow : Window
                     VerticalAlignment = VerticalAlignment.Center,
                     FontFamily = new FontFamily("Segoe UI Symbol"),
                     FontSize = 13,
-                    Foreground = BrushFromRgb(0x62, 0xFF, 0x8F)
+                    Foreground = BrushFromRgb(0x62, 0xEB, 0xC9)
                 }
             };
             dragHandle.PreviewMouseLeftButtonDown +=
@@ -986,7 +997,7 @@ public partial class SettingsWindow : Window
             VerticalAlignment = VerticalAlignment.Bottom,
             Fill = profile.FlowMode == MonitorLinkMode.Disabled
                 ? BrushFromRgb(0xFF, 0x45, 0x45)
-                : BrushFromRgb(0x00, 0xE6, 0x67),
+                : BrushFromRgb(0xFF, 0xCD, 0x79),
             Effect = null
         });
 
@@ -1084,8 +1095,8 @@ public partial class SettingsWindow : Window
         ContextMenu context = new()
         {
             Style = TryFindResource("MonitorContextMenu") as Style,
-            Background = BrushFromRgb(0x02, 0x08, 0x06),
-            BorderBrush = BrushFromRgb(0x23, 0x8A, 0x4B),
+            Background = BrushFromRgb(0x06, 0x11, 0x1D),
+            BorderBrush = BrushFromRgb(0x39, 0x88, 0x84),
             BorderThickness = new Thickness(1),
             Padding = new Thickness(4)
         };
@@ -1118,8 +1129,8 @@ public partial class SettingsWindow : Window
         {
             Margin = new Thickness(0, 0, 0, 5),
             Padding = new Thickness(10, 8, 10, 8),
-            Background = BrushFromRgb(0x06, 0x1A, 0x0F),
-            BorderBrush = BrushFromRgb(0x16, 0x4B, 0x2C),
+            Background = BrushFromRgb(0x0F, 0x20, 0x34),
+            BorderBrush = BrushFromRgb(0x25, 0x47, 0x5B),
             BorderThickness = new Thickness(0, 0, 0, 1),
             Child = new TextBlock
             {
@@ -1127,7 +1138,7 @@ public partial class SettingsWindow : Window
                 FontFamily = new FontFamily("Consolas"),
                 FontSize = 12,
                 FontWeight = FontWeights.Bold,
-                Foreground = BrushFromRgb(0x9D, 0xFF, 0xBD),
+                Foreground = BrushFromRgb(0xFF, 0xE4, 0xA6),
                 TextTrimming = TextTrimming.CharacterEllipsis
             }
         };
@@ -1143,7 +1154,7 @@ public partial class SettingsWindow : Window
         columns.Children.Add(flowColumn);
         Border separator = new()
         {
-            Background = BrushFromRgb(0x16, 0x4B, 0x2C),
+            Background = BrushFromRgb(0x25, 0x47, 0x5B),
             Margin = new Thickness(7, 0, 7, 0)
         };
         Grid.SetRow(separator, 1);
@@ -1184,7 +1195,7 @@ public partial class SettingsWindow : Window
             FontSize = 11,
             FontWeight = FontWeights.Bold,
             Foreground = domain == MonitorRouteDomain.Flow
-                ? BrushFromRgb(0x62, 0xFF, 0x8F)
+                ? BrushFromRgb(0x62, 0xEB, 0xC9)
                 : BrushFromRgb(0x7D, 0xE7, 0xFF)
         });
 
@@ -1212,14 +1223,14 @@ public partial class SettingsWindow : Window
                 Style = TryFindResource(
                     "MonitorContextRouteButton") as Style,
                 Foreground = current
-                    ? BrushFromRgb(0x02, 0x08, 0x06)
-                    : BrushFromRgb(0xD8, 0xFF, 0xE5),
+                    ? BrushFromRgb(0x06, 0x11, 0x1D)
+                    : BrushFromRgb(0xF1, 0xF7, 0xF9),
                 Background = current
-                    ? BrushFromRgb(0x00, 0xC9, 0x5B)
-                    : BrushFromRgb(0x06, 0x1A, 0x0F),
+                    ? BrushFromRgb(0x40, 0xD4, 0xB5)
+                    : BrushFromRgb(0x0F, 0x20, 0x34),
                 BorderBrush = current
-                    ? BrushFromRgb(0x83, 0xFF, 0xAA)
-                    : BrushFromRgb(0x16, 0x4B, 0x2C),
+                    ? BrushFromRgb(0x8B, 0xEB, 0xD7)
+                    : BrushFromRgb(0x25, 0x47, 0x5B),
                 ToolTip = current
                     ? "Текущий режим"
                     : $"Применить к устройству «{monitor.Label}»"
@@ -1291,7 +1302,7 @@ public partial class SettingsWindow : Window
     {
         SolidColorBrush foreground = kind is MonitorBadgeKind.FlowRelay
             or MonitorBadgeKind.FlowExtend
-            ? BrushFromRgb(0x62, 0xFF, 0x8F)
+            ? BrushFromRgb(0x62, 0xEB, 0xC9)
             : BrushFromRgb(0x7D, 0xE7, 0xFF);
         Grid glyph = new()
         {
@@ -1324,7 +1335,7 @@ public partial class SettingsWindow : Window
                 Padding = new Thickness(2, 0, 2, 0),
                 HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Bottom,
-                Background = BrushFromRgb(0x00, 0x0B, 0x07),
+                Background = BrushFromRgb(0x05, 0x10, 0x21),
                 BorderBrush = foreground,
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(2),
@@ -2351,6 +2362,8 @@ public partial class SettingsWindow : Window
         FlowRoutingNotice.Visibility = isolated
             ? Visibility.Collapsed
             : Visibility.Visible;
+        RevealModes.Visibility = isolated && _loadedMode != 2 ? Visibility.Visible : Visibility.Collapsed;
+        SnowControls.Visibility = isolated ? Visibility.Visible : Visibility.Collapsed;
         CurveKindCombo.Visibility = isolated
             ? Visibility.Visible
             : Visibility.Collapsed;
@@ -2383,7 +2396,7 @@ public partial class SettingsWindow : Window
                 ? "ПОТОК РАСШИРЯЕТ ДРУГОЙ ЭКРАН"
                 : "ПОТОК РЕТРАНСЛИРУЕТСЯ";
         FlowRoutingNoticeText.Text = disabled
-            ? "На выбранном устройстве код не выводится."
+            ? "На выбранном устройстве поток отключён."
             : $"Параметры потока задаются на устройстве «{source?.Label ?? profile.FlowSourceMonitorId}».";
         OpenFlowSourceButton.Visibility = disabled
             ? Visibility.Collapsed
@@ -3567,7 +3580,7 @@ public partial class SettingsWindow : Window
         SetPauseState(!_wallpaperPaused);
         PauseRequested?.Invoke(_wallpaperPaused);
         StatusText.Text = _wallpaperPaused
-            ? "ПОТОК ОСТАНОВЛЕН // СЛОЙ КОДА СКРЫТ"
+            ? "ПОТОК ОСТАНОВЛЕН // ОБОИ СКРЫТЫ"
             : "ПОТОК ВОЗОБНОВЛЁН";
     }
 
@@ -3577,13 +3590,18 @@ public partial class SettingsWindow : Window
     {
         AttackRequested?.Invoke();
         StatusText.Text =
-            "АТАКА СИСТЕМЫ // ПОДГОТОВКА ПЕРЕХОДА";
+            "СНЕЖНАЯ НОЧЬ // ПОДГОТОВКА ПЕРЕХОДА";
     }
 
     private void ResetParameterButton_Click(object sender, RoutedEventArgs e)
     {
         string key = (sender as FrameworkElement)?.Tag?.ToString() ?? "";
-        AppSettings standard = OperatorDefaults.Create();
+        AppSettings standard = _loadedMode switch
+        {
+            0 => MatrixDefaults.Create(),
+            2 => BuiltInPresetCatalog.CreateSnowfall().Template,
+            _ => OperatorDefaults.Create()
+        };
         _loading = true;
         switch (key)
         {
@@ -4308,6 +4326,7 @@ public partial class SettingsWindow : Window
             return;
         }
         UpdateCollapsibleSections();
+        if (e.Source == ImageModeCheck && !_loading) UpdateModeLabels();
         if (!_loading)
             QueuePreview();
     }
@@ -5146,7 +5165,8 @@ public partial class SettingsWindow : Window
         }
 
         TerminalCodePreview.SetParameters(
-            SelectedTag(FontCombo, "MS Gothic"),
+            VisualSelector.SelectedIndex == 2, Math.Max(0, MotifCombo.SelectedIndex),
+            VisualSelector.SelectedIndex == 0 ? SelectedTag(FontCombo, "MS Gothic") : OperatorDefaults.OrnamentFont,
             FontSizeSlider.Value,
             GlyphStretchSlider.Value,
             GlyphWeightSlider.Value,
@@ -5508,6 +5528,7 @@ public partial class SettingsWindow : Window
             });
         }
         EnsureFontOption("MS Gothic");
+
     }
 
     private void EnsureFontOption(string familyName)

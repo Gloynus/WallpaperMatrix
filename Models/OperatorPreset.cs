@@ -6,6 +6,7 @@ public sealed class OperatorPreset
     public string Name { get; set; } = "";
     public DateTime ModifiedAt { get; set; } = DateTime.Now;
     public AppSettings Settings { get; set; } = new();
+    internal int FileFormatVersion { get; set; }
     internal string FilePath { get; set; } = "";
 
     public string ModifiedLabel =>

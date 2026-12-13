@@ -29,8 +29,14 @@ internal static class GlyphAtlasBuilder
         int cellHeight,
         double dpiScale)
     {
+        // The near flakes can be several times larger than a grid cell.
+        if (settings.Snowfall)
+            return OrnamentAtlas.Build(settings, 56, 56);
         if (settings.FontSize <= 1.01)
             return BuildPointAtlas(cellWidth, cellHeight);
+
+        if (settings.FontFamily == OperatorDefaults.OrnamentFont)
+            return OrnamentAtlas.Build(settings, cellWidth, cellHeight);
 
         int glyphCount = MatrixGlyphSet.GlyphStrings.Length;
         int width = checked(cellWidth * glyphCount);
@@ -369,7 +375,7 @@ internal static class GlyphAtlasBuilder
         return selectedFonts;
     }
 
-    private static float[] MeasureInkCoverage(
+    internal static float[] MeasureInkCoverage(
         byte[] alpha,
         int atlasWidth,
         int cellWidth,

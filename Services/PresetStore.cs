@@ -9,7 +9,7 @@ public sealed class PresetStore
 {
     private const string FilePrefix = "Preset - ";
     private const string FilePattern = "Preset - *.json";
-    private const int FormatVersion = 2;
+    private const int FormatVersion = 3;
 
     public IReadOnlyList<OperatorPreset> LoadAll()
     {
@@ -37,6 +37,8 @@ public sealed class PresetStore
                     root[nameof(OperatorPreset.ModifiedAt)]
                         ?.GetValue<DateTime>()
                     ?? File.GetLastWriteTime(path);
+                int fileFormatVersion =
+                    root["FormatVersion"]?.GetValue<int>() ?? 1;
                 if (string.IsNullOrWhiteSpace(id)
                     || string.IsNullOrWhiteSpace(name))
                 {
@@ -54,6 +56,7 @@ public sealed class PresetStore
                     Name = name.Trim(),
                     ModifiedAt = modifiedAt,
                     Settings = settings,
+                    FileFormatVersion = fileFormatVersion,
                     FilePath = path
                 });
             }
@@ -97,6 +100,27 @@ public sealed class PresetStore
         return preset;
     }
 
+    public bool MigrateActivePreset(AppSettings appliedSettings)
+    {
+        ArgumentNullException.ThrowIfNull(appliedSettings);
+        if (string.IsNullOrWhiteSpace(appliedSettings.ActivePresetId)
+            || CountPresentations(appliedSettings) == 0)
+        {
+            return false;
+        }
+
+        OperatorPreset? active = LoadAll().FirstOrDefault(preset =>
+            string.Equals(
+                preset.Id,
+                appliedSettings.ActivePresetId,
+                StringComparison.OrdinalIgnoreCase));
+        if (active is null || active.FileFormatVersion >= FormatVersion)
+            return false;
+
+        Save(active, appliedSettings);
+        return true;
+    }
+
     public void Save(OperatorPreset preset, AppSettings settings)
     {
         string normalizedName = NormalizeName(preset.Name);
@@ -127,14 +151,13 @@ public sealed class PresetStore
         preset.Settings = portableSettings;
         preset.Settings.ImagePlaylists = [];
         preset.Settings.ActiveImagePlaylistId = "";
-        preset.Settings.PlaylistPresentations = [];
         foreach (MonitorProfile profile in preset.Settings.MonitorProfiles)
         {
             profile.Settings.ImagePlaylists = [];
             profile.Settings.ActiveImagePlaylistId = "";
-            profile.Settings.PlaylistPresentations = [];
         }
         preset.Settings.ActivePresetId = "";
+        preset.FileFormatVersion = FormatVersion;
         preset.FilePath = destination;
 
         if (!string.IsNullOrWhiteSpace(previousPath)
@@ -167,6 +190,11 @@ public sealed class PresetStore
             ? normalized
             : normalized[..80].Trim();
     }
+
+    private static int CountPresentations(AppSettings settings) =>
+        settings.PlaylistPresentations.Count
+        + settings.MonitorProfiles.Sum(profile =>
+            profile.Settings.PlaylistPresentations.Count);
 
     private static string BuildFileName(string name, DateTime modifiedAt)
     {

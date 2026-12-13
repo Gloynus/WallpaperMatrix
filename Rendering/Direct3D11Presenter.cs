@@ -41,7 +41,7 @@ internal sealed record AttackFrameSnapshot(
 /// </summary>
 internal sealed class Direct3D11Presenter : IDisposable
 {
-    private const uint InstanceStride = 32;
+    private const uint InstanceStride = 40;
     private const uint QuadStride = 8;
     private const int BackBufferCount = 2;
     private const int DxgiErrorAccessLost = unchecked((int)0x887A0026);
@@ -63,10 +63,10 @@ internal sealed class Direct3D11Presenter : IDisposable
     private readonly SharedMatrixScene _defaultScene;
     private readonly ID3D11Device _device;
     private readonly ID3D11DeviceContext _context;
-    private readonly IDXGISwapChain1 _swapChain;
-    private readonly IDCompositionDevice _compositionDevice;
-    private readonly IDCompositionTarget _compositionTarget;
-    private readonly IDCompositionVisual _compositionVisual;
+    private readonly IDXGISwapChain1? _swapChain;
+    private readonly IDCompositionDevice? _compositionDevice;
+    private readonly IDCompositionTarget? _compositionTarget;
+    private readonly IDCompositionVisual? _compositionVisual;
     private readonly ID3D11Texture2D _backBufferTexture;
     private readonly ID3D11RenderTargetView _renderTargetView;
     private readonly ID3D11VertexShader _vertexShader;
@@ -113,9 +113,10 @@ internal sealed class Direct3D11Presenter : IDisposable
         int targetWidth,
         int targetHeight,
         SharedMatrixScene scene,
-        bool transparentSurface)
+        bool transparentSurface,
+        bool offscreen = false)
     {
-        if (window == IntPtr.Zero)
+        if (!offscreen && window == IntPtr.Zero)
             throw new ArgumentException("Окно вывода D3D11 не создано.", nameof(window));
         if (targetWidth <= 0 || targetHeight <= 0)
             throw new ArgumentOutOfRangeException(nameof(targetWidth));
@@ -125,7 +126,7 @@ internal sealed class Direct3D11Presenter : IDisposable
 
         Result deviceResult = D3D11.D3D11CreateDevice(
             null,
-            DriverType.Hardware,
+            offscreen ? DriverType.Warp : DriverType.Hardware,
             DeviceCreationFlags.BgraSupport,
             RequiredFeatureLevels,
             out ID3D11Device device,
@@ -140,40 +141,49 @@ internal sealed class Direct3D11Presenter : IDisposable
         _device = device;
         _context = context;
 
-        using IDXGIDevice dxgiDevice = _device.QueryInterface<IDXGIDevice>();
-        using IDXGIAdapter adapter = dxgiDevice.GetAdapter();
-        using IDXGIFactory2 factory = adapter.GetParent<IDXGIFactory2>();
+        if (offscreen)
+        {
+            _backBufferTexture = _device.CreateTexture2D(new Texture2DDescription(
+                Format.B8G8R8A8_UNorm, (uint)targetWidth, (uint)targetHeight,
+                1, 1, BindFlags.RenderTarget));
+        }
+        else
+        {
+            using IDXGIDevice dxgiDevice = _device.QueryInterface<IDXGIDevice>();
+            using IDXGIAdapter adapter = dxgiDevice.GetAdapter();
+            using IDXGIFactory2 factory = adapter.GetParent<IDXGIFactory2>();
 
-        SwapChainDescription1 swapChainDescription = new(
-            (uint)targetWidth,
-            (uint)targetHeight,
-            Format.B8G8R8A8_UNorm,
-            stereo: false,
-            Usage.RenderTargetOutput,
-            BackBufferCount,
-            Scaling.Stretch,
-            SwapEffect.FlipSequential,
-            transparentSurface
-                ? AlphaMode.Premultiplied
-                : AlphaMode.Ignore,
-            SwapChainFlags.None);
-        _swapChain = factory.CreateSwapChainForComposition(
-            _device,
-            swapChainDescription);
+            SwapChainDescription1 swapChainDescription = new(
+                (uint)targetWidth,
+                (uint)targetHeight,
+                Format.B8G8R8A8_UNorm,
+                stereo: false,
+                Usage.RenderTargetOutput,
+                BackBufferCount,
+                Scaling.Stretch,
+                SwapEffect.FlipSequential,
+                transparentSurface
+                    ? AlphaMode.Premultiplied
+                    : AlphaMode.Ignore,
+                SwapChainFlags.None);
+            _swapChain = factory.CreateSwapChainForComposition(
+                _device,
+                swapChainDescription);
 
-        _compositionDevice =
-            DComp.DCompositionCreateDevice<IDCompositionDevice>(dxgiDevice);
-        _compositionDevice.CreateTargetForHwnd(
-            window,
-            true,
-            out _compositionTarget).CheckError();
-        _compositionVisual = _compositionDevice.CreateVisual();
-        _compositionVisual.SetContent(_swapChain).CheckError();
-        _compositionTarget.SetRoot(_compositionVisual).CheckError();
-        _compositionDevice.Commit().CheckError();
+            _compositionDevice =
+                DComp.DCompositionCreateDevice<IDCompositionDevice>(dxgiDevice);
+            _compositionDevice.CreateTargetForHwnd(
+                window,
+                true,
+                out _compositionTarget).CheckError();
+            _compositionVisual = _compositionDevice.CreateVisual();
+            _compositionVisual.SetContent(_swapChain).CheckError();
+            _compositionTarget.SetRoot(_compositionVisual).CheckError();
+            _compositionDevice.Commit().CheckError();
 
-        _backBufferTexture =
-            _swapChain.GetBuffer<ID3D11Texture2D>(0);
+            _backBufferTexture =
+                _swapChain.GetBuffer<ID3D11Texture2D>(0);
+        }
         _renderTargetView = _device.CreateRenderTargetView(
             _backBufferTexture);
 
@@ -210,7 +220,8 @@ internal sealed class Direct3D11Presenter : IDisposable
                 16,
                 1,
                 InputClassification.PerInstanceData,
-                1)
+                1),
+            new("FROST", 0, Format.R32G32_Float, 32, 1, InputClassification.PerInstanceData, 1)
         ];
         _inputLayout = _device.CreateInputLayout(
             inputElements,
@@ -281,7 +292,7 @@ internal sealed class Direct3D11Presenter : IDisposable
 
         DiagnosticLog.Write(
             $"Direct3D 11 создан: featureLevel={FormatFeatureLevel(featureLevel)}; "
-            + $"DirectComposition=True; swapChain={targetWidth}x{targetHeight}; "
+            + $"DirectComposition={!offscreen}; swapChain={targetWidth}x{targetHeight}; "
             + $"buffers={BackBufferCount}; "
             + $"alpha={(transparentSurface ? "Premultiplied" : "Ignore")}.");
     }
@@ -298,6 +309,29 @@ internal sealed class Direct3D11Presenter : IDisposable
             targetHeight,
             scene,
             transparentSurface);
+
+    internal static Direct3D11Presenter CreateOffscreen(SharedMatrixScene scene) =>
+        new(IntPtr.Zero, scene.Width, scene.Height, scene, false, offscreen: true);
+
+    internal byte[] ReadOffscreenFrame()
+    {
+        if (_swapChain is not null) throw new InvalidOperationException();
+        int w = _defaultScene.Width, h = _defaultScene.Height;
+        Present(w, h, new DrawingRectangle[] { new(0, 0, w, h) });
+        using ID3D11Texture2D staging = _device.CreateTexture2D(new Texture2DDescription(
+            Format.B8G8R8A8_UNorm, (uint)w, (uint)h, 1, 1,
+            BindFlags.None, ResourceUsage.Staging, CpuAccessFlags.Read));
+        _context.CopyResource(staging, _backBufferTexture);
+        MappedSubresource mapped = _context.Map(staging, 0, MapMode.Read, Vortice.Direct3D11.MapFlags.None);
+        try
+        {
+            byte[] pixels = new byte[w * h * 4];
+            for (int y = 0; y < h; y++)
+                Marshal.Copy(mapped.DataPointer + (int)(y * mapped.RowPitch), pixels, y*w*4, w*4);
+            return pixels;
+        }
+        finally { _context.Unmap(staging, 0); }
+    }
 
     public static void ValidateShaders()
     {
@@ -655,6 +689,7 @@ internal sealed class Direct3D11Presenter : IDisposable
                 _captureReferenceTexture!,
                 _backBufferTexture);
         }
+        if (_swapChain is null) return true;
         Result presentResult = _swapChain.Present(0, PresentFlags.None);
         if (presentResult.Failure)
         {
@@ -1254,6 +1289,8 @@ internal sealed class Direct3D11Presenter : IDisposable
                 && state.Presentation.Layer == MatrixSceneLayer.AttackBase;
             bool foregroundLayer = attackPresentation
                 && state.Presentation.Layer == MatrixSceneLayer.AttackForeground;
+            if (foregroundLayer && state.Parameters.SkipSnowForeground)
+                continue;
             if (baseLayer)
             {
                 // The overlay owns a complete, opaque copy of the already
@@ -1560,10 +1597,10 @@ internal sealed class Direct3D11Presenter : IDisposable
         _vertexShader.Dispose();
         _renderTargetView.Dispose();
         _backBufferTexture.Dispose();
-        _compositionVisual.Dispose();
-        _compositionTarget.Dispose();
-        _compositionDevice.Dispose();
-        _swapChain.Dispose();
+        _compositionVisual?.Dispose();
+        _compositionTarget?.Dispose();
+        _compositionDevice?.Dispose();
+        _swapChain?.Dispose();
         _context.Dispose();
         _device.Dispose();
     }
@@ -1778,7 +1815,7 @@ internal sealed class Direct3D11Presenter : IDisposable
         public readonly float GlyphOpacity;
         public readonly float SolidBody;
         public readonly float HaloFactor;
-        private readonly Vector3 _padding0;
+        private readonly Vector3 _time;
         public readonly Vector3 SignalColor;
         private readonly float _padding1;
         public readonly Vector3 BackgroundColor;
@@ -1825,7 +1862,7 @@ internal sealed class Direct3D11Presenter : IDisposable
             GlyphOpacity = glyphOpacity;
             SolidBody = solidBody;
             HaloFactor = haloFactor;
-            _padding0 = Vector3.Zero;
+            _time = new Vector3((float)parameters.TimeSeconds, parameters.Snowfall ? 1 : 0, parameters.MatrixCode ? 1 : 0);
             SignalColor = new(
                 (float)parameters.SignalRed,
                 (float)parameters.SignalGreen,
@@ -1938,7 +1975,9 @@ internal sealed class Direct3D11Presenter : IDisposable
             float GlyphOpacity;
             float SolidBody;
             float HaloFactor;
-            float3 Padding0;
+            float TimeSeconds;
+            float Snowfall;
+            float MatrixCode;
             float3 SignalColor;
             float Padding1;
             float3 BackgroundColor;
@@ -1960,6 +1999,7 @@ internal sealed class Direct3D11Presenter : IDisposable
             float2 Corner : CORNER;
             float4 CellGlyphLevel : CELL;
             float4 Detail : DETAIL;
+            float2 Frost : FROST;
         };
 
         struct PixelInput
@@ -1971,18 +2011,47 @@ internal sealed class Direct3D11Presenter : IDisposable
             float Style : TEXCOORD3;
             float Emphasis : TEXCOORD4;
             float Glow : TEXCOORD5;
+            nointerpolation float2 Light : TEXCOORD6;
+            float2 Frost : TEXCOORD7;
         };
 
         PixelInput VSMain(VertexInput input)
         {
             PixelInput output;
-            float2 expansion = min(
-                float2(0.45, 0.45),
-                4.5 / CellSize * clamp(input.Detail.z, 0.0, 2.0));
+            output.Frost = input.Frost;
+            float2 cell = input.CellGlyphLevel.xy;
+            float image = step(2.5, input.Detail.x);
+            float seed = frac(52.982 * frac(dot(cell, float2(0.06711, 0.00584))));
+            float wave = 0.5 + 0.5 * sin(TimeSeconds * (1.3 + seed) + 35.0 * seed + 0.31 * cell.y);
+            output.Light = float2(seed, wave);
+            float2 expansion = MatrixCode > 0.5
+                ? min(float2(0.45, 0.45), 4.5 / CellSize * clamp(input.Detail.z, 0.0, 2.0))
+                : float2(0.40, 0.40) * saturate(input.Detail.z + image);
+            // Falling strands sway together. Lit image cells stay registered
+            // to the source grid, including across monitor boundaries.
+            float drift = 0.22 * sin(TimeSeconds * 0.8 + cell.x * 1.8 + cell.y * 0.12);
             float2 localCorner =
                 input.Corner * (1.0 + expansion * 2.0) - expansion;
-            float2 pixel =
-                (input.CellGlyphLevel.xy + localCorner) * CellSize;
+            float2 pixel;
+            if (Snowfall > 0.5)
+            {
+                float angle = input.Detail.y;
+                float scale = input.Detail.z;
+                float sn, cs;
+                sincos(angle, sn, cs);
+                float2 offset = localCorner - 0.5;
+                float2 rotated = float2(cs * offset.x - sn * offset.y,
+                                        sn * offset.x + cs * offset.y);
+                // Do not hash the changing position of an airborne flake.
+                if (image < 0.5 || input.Detail.x > 5.5)
+                    output.Light = float2(0, 0.5);
+                pixel = (cell + 0.5 + rotated * scale) * CellSize;
+            }
+            else
+            {
+                if (MatrixCode < 0.5) cell.x += drift * (1.0 - image);
+                pixel = (cell + localCorner) * CellSize;
+            }
             float2 localPixel = pixel - SourceOrigin;
             float2 clip = float2(
                 localPixel.x / SourceViewportSize.x * 2.0 - 1.0,
@@ -1992,7 +2061,7 @@ internal sealed class Direct3D11Presenter : IDisposable
             float atlasStyle = 0.0;
             if (input.Detail.x > 0.5 && input.Detail.x < 1.5)
                 atlasStyle = 1.0;
-            else if (input.Detail.x > 1.5 && input.Detail.x < 2.5)
+            else if ((input.Detail.x > 1.5 && input.Detail.x < 2.5) || input.Detail.x > 5.5)
                 atlasStyle = 2.0;
             else if (input.Detail.x > 2.5 && input.Detail.x < 3.5)
                 atlasStyle = 3.0;
@@ -2081,97 +2150,180 @@ internal sealed class Direct3D11Presenter : IDisposable
             }
 
             float center = SampleGlyph(input, input.Local);
-            float2 nearStep = 1.35 / CellSize;
-            float2 wideStep = 3.60 / CellSize;
+            if (MatrixCode > 0.5)
+            {
+                float2 nearStep = 1.35 / CellSize;
+                float2 wideStep = 3.60 / CellSize;
+    
+                float nearLight = 0.0;
+                nearLight += SampleGlyph(
+                    input,
+                    input.Local + float2(nearStep.x, 0.0));
+                nearLight += SampleGlyph(
+                    input,
+                    input.Local - float2(nearStep.x, 0.0));
+                nearLight += SampleGlyph(
+                    input,
+                    input.Local + float2(0.0, nearStep.y));
+                nearLight += SampleGlyph(
+                    input,
+                    input.Local - float2(0.0, nearStep.y));
+                nearLight += SampleGlyph(input, input.Local + nearStep);
+                nearLight += SampleGlyph(input, input.Local - nearStep);
+                nearLight += SampleGlyph(
+                    input,
+                    input.Local + float2(nearStep.x, -nearStep.y));
+                nearLight += SampleGlyph(
+                    input,
+                    input.Local + float2(-nearStep.x, nearStep.y));
+                nearLight *= 0.125;
+    
+                float wideLight = 0.0;
+                wideLight += SampleGlyph(
+                    input,
+                    input.Local + float2(wideStep.x, 0.0));
+                wideLight += SampleGlyph(
+                    input,
+                    input.Local - float2(wideStep.x, 0.0));
+                wideLight += SampleGlyph(
+                    input,
+                    input.Local + float2(0.0, wideStep.y));
+                wideLight += SampleGlyph(
+                    input,
+                    input.Local - float2(0.0, wideStep.y));
+                wideLight *= 0.25;
+    
+                float level = input.Level;
+    
+                float isImage = step(2.5, input.Style);
+                float softLight = nearLight * 0.68 + wideLight * 0.32;
+                float glowAmount =
+                    pow(clamp(softLight, 0.0, 1.0), 0.72)
+                    * (1.0 - center)
+                    * clamp(input.Glow, 0.0, 2.0)
+                    * HaloFactor
+                    * clamp(level, 0.0, 1.0)
+                    * (1.0 - isImage)
+                    * 1.65;
+                glowAmount = min(glowAmount, 1.35);
+                float bodyAlpha = lerp(
+                    center,
+                    step(0.075, center),
+                    SolidBody);
+                float alpha = clamp(
+                    max(bodyAlpha, glowAmount),
+                    0.0,
+                    1.0) * reveal;
+                clip(alpha - 0.006);
+    
+                float3 body = lerp(
+                    BackgroundColor,
+                    SignalColor,
+                    pow(clamp(level, 0.0, 1.0), 1.12));
+                float3 headSignal = min(
+                    float3(1.0, 1.0, 1.0),
+                    lerp(SignalColor, float3(1.0, 1.0, 1.0), 0.24)
+                        * 1.08);
+                float3 headWhite = lerp(
+                    float3(1.0, 1.0, 1.0),
+                    SignalColor,
+                    0.04);
+                float3 headBody = lerp(
+                    headSignal,
+                    headWhite,
+                    HeadBrightness);
+                body = lerp(
+                    body,
+                    headBody,
+                    clamp(input.Emphasis, 0.0, 1.0));
+                float3 glowColor = SignalColor * 0.88;
+                float blendedBodyShare =
+                    bodyAlpha / max(bodyAlpha + glowAmount, 0.0001);
+                float bodyShare = lerp(
+                    blendedBodyShare,
+                    bodyAlpha,
+                    SolidBody);
+                return float4(
+                    lerp(glowColor, body, bodyShare),
+                    alpha * GlyphOpacity);
+            }
+            // A soft pool of light belongs to a single ornament. It never
+            // samples the source image, nor any neighbouring atlas tile.
+            float level = saturate(input.Level);
+            float image = step(2.5, input.Style);
+            float head = saturate(input.Emphasis);
+            if (Snowfall > 0.5)
+            {
+                float2 d = input.Local - 0.5;
+                float r2 = dot(d, d);
+                float power = max(SignalColor.r, max(SignalColor.g, SignalColor.b));
+                // Keep the calibrated hue at every depth. Only a contact
+                // pulse can temporarily add a white highlight.
+                float3 snowColor = lerp(SignalColor, power.xxx,
+                    0.35 * HeadBrightness * saturate(input.Frost.y));
+                float shimmer = input.Light.y;
+                float sparkle = pow(shimmer, 14.0) * step(0.80, input.Light.x);
+                float halo = exp2(-7.0 * r2);
+                float pulse = input.Frost.y;
+                if (pulse > 0.001)
+                    center = lerp(center, SampleGlyphAtStyle(input, input.Local, 1.0), pulse);
+                level = saturate(level * (1.0 + HeadBrightness * pulse));
+                float glow = input.Frost.x * HaloFactor * halo;
+                if (image < 0.5 || input.Style > 5.5)
+                {
+                    // Powder at a distance has a soft core. Nearer crystals
+                    // resolve into branches rather than getting brighter dots.
+                    float detail = smoothstep(0.44, 1.00, input.Glow);
+                    float dust = exp2(-14.0 * r2);
+                    float alpha = lerp(dust, center, detail) + (0.09 * halo * HaloFactor + 0.33 * glow);
+                    clip(alpha - 0.005);
+                    return float4(snowColor,
+                        saturate(alpha * level) * GlyphOpacity * reveal);
+                }
 
-            float nearLight = 0.0;
-            nearLight += SampleGlyph(
-                input,
-                input.Local + float2(nearStep.x, 0.0));
-            nearLight += SampleGlyph(
-                input,
-                input.Local - float2(nearStep.x, 0.0));
-            nearLight += SampleGlyph(
-                input,
-                input.Local + float2(0.0, nearStep.y));
-            nearLight += SampleGlyph(
-                input,
-                input.Local - float2(0.0, nearStep.y));
-            nearLight += SampleGlyph(input, input.Local + nearStep);
-            nearLight += SampleGlyph(input, input.Local - nearStep);
-            nearLight += SampleGlyph(
-                input,
-                input.Local + float2(nearStep.x, -nearStep.y));
-            nearLight += SampleGlyph(
-                input,
-                input.Local + float2(-nearStep.x, nearStep.y));
-            nearLight *= 0.125;
+                float bloom = (halo * (0.50 + 0.45 * sparkle) * HaloFactor + 0.24 * glow) * level;
+                float alpha = center + (1.0 - center) * bloom;
+                clip(alpha - 0.005);
+                float light = saturate(level * (1.08 + 0.09 * shimmer + 0.22 * sparkle));
+                return float4(snowColor, light * alpha * GlyphOpacity * reveal);
+            }
+            float3 candle = float3(1.0, 0.63, 0.20);
+            float3 ice = float3(0.74, 0.94, 1.0);
+            float3 holly = float3(1.0, 0.13, 0.18);
+            float3 pearl = float3(1.0, 0.95, 0.74);
+            float power = max(SignalColor.r, max(SignalColor.g, SignalColor.b));
+            float seed = input.Light.x;
+            float shimmer = input.Light.y;
+            float3 thread = lerp(SignalColor, ice * power, 0.28);
+            thread = lerp(thread, candle * power, step(0.74, seed));
+            thread = lerp(thread, holly * power, step(0.93, seed));
 
-            float wideLight = 0.0;
-            wideLight += SampleGlyph(
-                input,
-                input.Local + float2(wideStep.x, 0.0));
-            wideLight += SampleGlyph(
-                input,
-                input.Local - float2(wideStep.x, 0.0));
-            wideLight += SampleGlyph(
-                input,
-                input.Local + float2(0.0, wideStep.y));
-            wideLight += SampleGlyph(
-                input,
-                input.Local - float2(0.0, wideStep.y));
-            wideLight *= 0.25;
-
-            float level = input.Level;
-
-            float isImage = step(2.5, input.Style);
-            float softLight = nearLight * 0.68 + wideLight * 0.32;
-            float glowAmount =
-                pow(clamp(softLight, 0.0, 1.0), 0.72)
-                * (1.0 - center)
-                * clamp(input.Glow, 0.0, 2.0)
-                * HaloFactor
-                * clamp(level, 0.0, 1.0)
-                * (1.0 - isImage)
-                * 1.65;
-            glowAmount = min(glowAmount, 1.35);
-            float bodyAlpha = lerp(
-                center,
-                step(0.075, center),
-                SolidBody);
-            float alpha = clamp(
-                max(bodyAlpha, glowAmount),
-                0.0,
-                1.0) * reveal;
-            clip(alpha - 0.006);
-
-            float3 body = lerp(
-                BackgroundColor,
-                SignalColor,
-                pow(clamp(level, 0.0, 1.0), 1.12));
-            float3 headSignal = min(
-                float3(1.0, 1.0, 1.0),
-                lerp(SignalColor, float3(1.0, 1.0, 1.0), 0.24)
-                    * 1.08);
-            float3 headWhite = lerp(
-                float3(1.0, 1.0, 1.0),
-                SignalColor,
-                0.04);
-            float3 headBody = lerp(
-                headSignal,
-                headWhite,
-                HeadBrightness);
-            body = lerp(
-                body,
-                headBody,
-                clamp(input.Emphasis, 0.0, 1.0));
-            float3 glowColor = SignalColor * 0.88;
-            float blendedBodyShare =
-                bodyAlpha / max(bodyAlpha + glowAmount, 0.0001);
-            float bodyShare = lerp(
-                blendedBodyShare,
-                bodyAlpha,
-                SolidBody);
+            // Luminous edges and high tones become candlelight. Deeper
+            // midtones retain the operator's hue, like spruce under snow.
+            float3 pine = lerp(SignalColor, ice * power, 0.12);
+            float3 warm = lerp(candle, pearl, smoothstep(0.76, 1.0, level));
+            float3 ornament = lerp(pine, warm * power, smoothstep(0.66, 0.84, level));
+            ornament = lerp(ornament, holly * power, step(0.91, seed));
+            float3 tint = lerp(thread, ornament, image);
+            float lum = level * lerp(0.76, 1.23, image) * (0.90 + 0.16 * shimmer);
+            float3 body = lerp(BackgroundColor, tint, saturate(lum));
+            body = lerp(body, lerp(candle, pearl, HeadBrightness), head);
+            float2 delta = input.Local - 0.5;
+            float r2 = dot(delta, delta);
+            float light = exp2(-7.5 * r2);
+            float spark = pow(shimmer, 12.0) * step(0.72, seed);
+            float2 rays = abs(delta);
+            float starburst = exp2(-52.0 * min(rays.x, rays.y) - 3.8 * max(rays.x, rays.y));
+            light += 2.8 * starburst * (head + image * spark);
+            float halo = input.Glow * (0.44 + 0.36 * head)
+                + image * level * (0.54 + spark * 0.6);
+            float glowAmount = saturate(light * level * halo * HaloFactor);
+            float bodyAlpha = lerp(center, step(0.075, center), SolidBody);
+            float alpha = (bodyAlpha + (1.0 - bodyAlpha) * glowAmount) * reveal;
+            clip(alpha - 0.004);
+            float3 glowColor = lerp(tint, candle, head);
+            float bodyShare = bodyAlpha / max(alpha / max(reveal, 0.001), 0.001);
+            body = lerp(body, pearl, spark * level * 0.54);
             return float4(
                 lerp(glowColor, body, bodyShare),
                 alpha * GlyphOpacity);
@@ -2357,7 +2509,9 @@ internal sealed class Direct3D11Presenter : IDisposable
                         InterfaceMaskSampler,
                         saturate(captureUv)).g);
             }
-            return float4(BackgroundColor, alpha);
+            float2 offset = input.TexturePosition - float2(0.5, 0.46);
+            float vignette = saturate(1.24 - 1.8 * dot(offset, offset));
+            return float4(BackgroundColor * vignette, alpha);
         }
         """;
 }

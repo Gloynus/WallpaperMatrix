@@ -17,7 +17,9 @@ public static class BuiltInPresetCatalog
 
     private static readonly IReadOnlyList<BuiltInPreset> ItemsInternal =
     [
+        new($"{IdPrefix}matrix4", "МАТРИЦА", "Классический цифровой дождь.", MatrixDefaults.Create()),
         CreateCanonical(),
+        CreateSnowfall(),
         CreateTerminal(),
         CreateImageArchive(),
         CreateDenseChannel(),
@@ -55,9 +57,28 @@ public static class BuiltInPresetCatalog
         AppSettings template = OperatorDefaults.Create();
         return new BuiltInPreset(
             $"{IdPrefix}canonical",
-            "ЭТАЛОН // НАВУХОДОНОСОР",
-            "Заводской кинематографический поток: размеренный ритм, длинная память и мягкий импульс.",
+            "СОЧЕЛЬНИК",
+            "Золотые огни и снежинки проявляют образы на фоне ночного неба.",
             template);
+    }
+
+    internal static BuiltInPreset CreateSnowfall()
+    {
+        AppSettings settings = OperatorDefaults.Create();
+        settings.Snowfall = true;
+        settings.SignalHue = 205;
+        settings.SignalBrightness = 1.0;
+        settings.BackgroundHue = 216;
+        settings.BackgroundBrightness = 0.135;
+        settings.FontSize = 11;
+        settings.FramesPerSecond = 36;
+        settings.SpeedMin = 0.055;
+        settings.SpeedMax = 0.18;
+        settings.Density = 0.83;
+        settings.ImageGlyphMatch = 0.90;
+        settings.Normalize();
+        return new($"{IdPrefix}snowfall", "СНЕГОПАД",
+            "Снежинки кружатся на ветру и оставляют на стекле узор из инея.", settings);
     }
 
     private static BuiltInPreset CreateTerminal()
@@ -65,6 +86,7 @@ public static class BuiltInPresetCatalog
         AppSettings template = OperatorDefaults.Create();
         template.FramesPerSecond = 36;
         template.FontSize = 24;
+        template.SignalHue = 198;
         template.Density = 0.72;
         template.SpeedMin = 0.02;
         template.SpeedMax = 0.26;
@@ -84,8 +106,8 @@ public static class BuiltInPresetCatalog
         template.Normalize();
         return new BuiltInPreset(
             $"{IdPrefix}terminal",
-            "ЭТАЛОН // ТЕРМИНАЛ",
-            "Чистый читаемый код без образов: ровный ритм, умеренные импульсы и аккуратное свечение.",
+            "ТИХИЙ СНЕГ",
+            "Крупные ледяные узоры и короткие вспышки без изображений.",
             template);
     }
 
@@ -123,7 +145,7 @@ public static class BuiltInPresetCatalog
         template.Normalize();
         return new BuiltInPreset(
             $"{IdPrefix}economy",
-            "ЭТАЛОН // ЭКОНОМИЧНЫЙ",
+            "НОЧНИК",
             "Редкий поток 24 FPS с крупными символами, сдержанным свечением и минимальной фоновой нагрузкой.",
             template);
     }
@@ -162,7 +184,7 @@ public static class BuiltInPresetCatalog
         template.Normalize();
         return new BuiltInPreset(
             $"{IdPrefix}dense",
-            "ЭТАЛОН // ПЕРЕГРУЗКА",
+            "МЕТЕЛЬ",
             "Плотный контрастный канал с частыми перехватами, импульсами и быстрыми выбросами.",
             template);
     }
@@ -172,6 +194,7 @@ public static class BuiltInPresetCatalog
         AppSettings template = OperatorDefaults.Create();
         template.FramesPerSecond = 36;
         template.FontSize = 24;
+        template.SignalHue = 198;
         template.Density = 0.90;
         template.SpeedMin = 0.018;
         template.SpeedMax = 0.22;
@@ -186,7 +209,8 @@ public static class BuiltInPresetCatalog
         template.ImageGlyphMatch = 0.82;
         template.ImageStability = 0.66;
         template.ImageResistance = 0.70;
-        template.ImageBrightness = 0.76;
+        template.ImageBrightness = 1.15;
+        template.FontSize = 10;
         template.ImageLocalContrast = 0.42;
         template.ImageDetailStrength = 0.86;
         template.ImageEdgeStrength = 0.62;
@@ -202,7 +226,7 @@ public static class BuiltInPresetCatalog
         template.Normalize();
         return new BuiltInPreset(
             $"{IdPrefix}archive",
-            "ЭТАЛОН // АРХИВ ОБРАЗОВ",
+            "СЕРЕБРЯНЫЙ ИНЕЙ",
             "Ровная тональная передача изображений с усилением деталей и устойчивым светом.",
             template);
     }
@@ -211,9 +235,13 @@ public static class BuiltInPresetCatalog
         AppSettings target,
         AppSettings source)
     {
+        if (target.VisualMode != source.VisualMode) VisualProfiles.Remember(target, target);
+        target.Motif = source.Motif;
         target.SpeedMin = source.SpeedMin;
         target.SpeedMax = source.SpeedMax;
         target.Density = source.Density;
+        target.Snowfall = source.Snowfall;
+        target.SnowSettles = source.SnowSettles;
         target.FontSize = source.FontSize;
         target.GlyphStretch = source.GlyphStretch;
         target.GlyphWeight = source.GlyphWeight;

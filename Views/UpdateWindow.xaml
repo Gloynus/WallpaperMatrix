@@ -1,0 +1,25 @@
+<Window x:Class="WallpaperMatrix.Views.UpdateWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Обновления Wallpaper Matrix" Width="500" SizeToContent="Height"
+ WindowStartupLocation="CenterOwner" ResizeMode="NoResize" Background="#071623"
+ Foreground="#E1F7F9" ShowInTaskbar="False" Closing="ClosingUpdate">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#143548"/><Setter Property="Foreground" Value="#BFF8ED"/>
+   <Setter Property="BorderBrush" Value="#427085"/><Setter Property="Padding" Value="14,8"/>
+   <Setter Property="Margin" Value="8,0,0,0"/><Setter Property="Cursor" Value="Hand"/>
+  </Style>
+ </Window.Resources>
+ <StackPanel Margin="24">
+  <TextBlock Text="WALLPAPER MATRIX    /    WINDOWS x64" Foreground="#80DCCB" FontFamily="Consolas"/>
+  <TextBlock x:Name="Headline" FontSize="21" FontWeight="SemiBold" Margin="0,10,0,6" TextWrapping="Wrap"/>
+  <TextBlock x:Name="Detail" TextWrapping="Wrap" Foreground="#B4CADB" MinHeight="44"/>
+  <ProgressBar x:Name="Bar" Height="6" Margin="0,12,0,22" BorderThickness="0" Foreground="#64DBBA" Background="#234058"/>
+  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+   <Button x:Name="CancelAction" Content="Закрыть" Click="CancelClick"/>
+   <Button x:Name="PauseAction" Content="Пауза" Visibility="Collapsed" Click="PauseClick"/>
+   <Button x:Name="Next" Click="NextClick" IsDefault="True"/>
+  </StackPanel>
+ </StackPanel>
+</Window>

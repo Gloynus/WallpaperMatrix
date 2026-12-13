@@ -139,7 +139,7 @@ internal sealed class AttackOverlayWindow : IDisposable
             started = true;
             _started.Set();
             DiagnosticLog.Write(
-                $"АТАКА СИСТЕМЫ начата: "
+                $"СНЕЖНАЯ НОЧЬ начата: "
                 + $"renderer=0x{_window.ToInt64():X}; "
                 + $"surface={_bounds.Width}x{_bounds.Height}; "
                 + $"viewports={_presentations.Length}; "
@@ -271,7 +271,7 @@ internal sealed class AttackOverlayWindow : IDisposable
             {
                 // The native surface must always finish teardown.
             }
-            DiagnosticLog.Write("АТАКА СИСТЕМЫ завершена.");
+            DiagnosticLog.Write("СНЕЖНАЯ НОЧЬ завершена.");
         }
     }
 
@@ -393,7 +393,7 @@ internal sealed class AttackOverlayWindow : IDisposable
             CreateWindowEx(
                 ExStyleToolWindow | ExStyleNoRedirectionBitmap,
                 ClassName,
-                "Wallpaper Matrix — АТАКА СИСТЕМЫ",
+                "Wallpaper Matrix — СНЕЖНАЯ НОЧЬ",
                 WindowStylePopup,
                 bounds.Left,
                 bounds.Top,

@@ -36,9 +36,54 @@ public partial class App : System.Windows.Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (e.Args is ["--commit-update", var process] && int.TryParse(process, out int pid))
+        {
+            try { Shutdown(Task.Run(() => ReleaseUpdate.Commit(pid)).GetAwaiter().GetResult()); }
+            catch (Exception ex) { DiagnosticLog.Write("Ошибка установки.", ex); Shutdown(1); }
+            return;
+        }
+        if (e.Args is ["--import-v3", var winter, var matrix])
+        {
+            try { LegacyImport.Initialize(winter, matrix); Shutdown(0); }
+            catch (Exception ex) { DiagnosticLog.Write("Ошибка импорта.", ex); Shutdown(1); }
+            return;
+        }
+        if (e.Args is ["--check-github"])
+        {
+            try
+            {
+                Task.Run(() => new ReleaseUpdate().Check(CancellationToken.None)).GetAwaiter().GetResult();
+                Shutdown(0);
+            }
+            catch (Exception ex) { DiagnosticLog.Write("Проверка GitHub.", ex); Shutdown(1); }
+            return;
+        }
+        if (e.Args is ["--validate-v4"])
+        {
+            try { VersionFourChecks.Run(); Shutdown(0); }
+            catch (Exception ex) { DiagnosticLog.Write("Проверка 4.0.", ex); Shutdown(1); }
+            return;
+        }
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
         TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
+        if (e.Args.Length == 2 && e.Args[0] is "--preview" or "--frames" or "--snow-preview" or "--snow-frames" or "--settle-preview" or "--settle-frames" or "--snow-sample" or "--settle-sample")
+        {
+            try
+            {
+                ChristmasPreview.Render(e.Args[1], e.Args[0].EndsWith("-frames", StringComparison.Ordinal) || e.Args[0].EndsWith("-sample", StringComparison.Ordinal),
+                    e.Args[0].StartsWith("--snow-", StringComparison.Ordinal),
+                    e.Args[0].StartsWith("--settle-", StringComparison.Ordinal),
+                    e.Args[0].EndsWith("-sample", StringComparison.Ordinal));
+                Shutdown(0);
+            }
+            catch (Exception ex)
+            {
+                DiagnosticLog.Write("Ошибка предпросмотра.", ex);
+                Shutdown(1);
+            }
+            return;
+        }
         bool validateShaders = e.Args.Any(argument =>
             string.Equals(
                 argument,
@@ -63,6 +108,7 @@ public partial class App : System.Windows.Application
                 if (validateTopology)
                 {
                     MonitorTopologyValidation.Validate();
+                    ChristmasPreview.ValidateProfile();
                     IReadOnlyList<MonitorDescriptor> monitors =
                         MonitorCatalog.Capture();
                     DiagnosticLog.Write(
@@ -153,6 +199,7 @@ public partial class App : System.Windows.Application
 
         _settingsStore = new SettingsStore();
         _settings = _settingsStore.Load();
+        ChristmasScenes.Initialize(_settings);
         if (validateRouteSwitch || validateAttackOverlay)
             _settings.PauseDuringFullscreenApps = false;
         if (validateAttackOverlay)
@@ -174,6 +221,22 @@ public partial class App : System.Windows.Application
         MonitorSettingsSynchronizer.SynchronizePrimary(
             _settings,
             startupMonitors);
+        try
+        {
+            if (new PresetStore().MigrateActivePreset(_settings))
+            {
+                DiagnosticLog.Write(
+                    "Заполнение плейлистов перенесено из применённого "
+                    + "состояния в активный Оператор нового формата.");
+            }
+        }
+        catch (Exception exception)
+        {
+            DiagnosticLog.Write(
+                "Не удалось перенести заполнение в активный Оператор; "
+                + "применённые настройки сохранены без изменений.",
+                exception);
+        }
         if (migratePlaylistState)
         {
             _settingsStore.Save(_settings);
@@ -245,6 +308,14 @@ public partial class App : System.Windows.Application
             }
             ShowSettings();
         }
+        if (e.Args is ["--show-settings", "--updated", var nonce] && Guid.TryParseExact(nonce, "N", out _))
+        {
+            if (EventWaitHandle.TryOpenExisting(@"Local\WM4-ready-" + nonce, out var ready))
+                using (ready) ready.Set();
+        }
+        if (e.Args.Contains("--rollback"))
+            System.Windows.MessageBox.Show("Установка не завершена. Восстановлена предыдущая версия.", "Wallpaper Matrix");
+        _ = Task.Run(async () => { await Task.Delay(15000); ReleaseUpdate.CleanCompleted(); });
         if (forceAttack)
             Dispatcher.BeginInvoke(StartAttack);
         if (validateAttackOverlay)
@@ -784,7 +855,7 @@ public partial class App : System.Windows.Application
         }
     }
 
-    private void ExitApplication()
+    internal void ExitApplication()
     {
         if (_isExiting)
             return;

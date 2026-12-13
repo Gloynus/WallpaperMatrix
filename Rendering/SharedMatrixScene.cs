@@ -85,6 +85,8 @@ internal struct GlyphInstance
     public float Emphasis;
     public float Glow;
     public float StreamId;
+    public float Halo;
+    public float Pulse;
 
     public GlyphInstance(
         int column,
@@ -131,4 +133,6 @@ internal readonly record struct MatrixRenderParameters(
     double SignalBlue,
     double BackgroundRed,
     double BackgroundGreen,
-    double BackgroundBlue);
+    double BackgroundBlue,
+    double TimeSeconds,
+    bool Snowfall, bool MatrixCode = false, bool SkipSnowForeground = false);
